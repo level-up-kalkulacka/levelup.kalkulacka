@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level Up kalkulačka</title>
+<meta name="claude:search" content="Kalkulačka bodů věrnostního programu Level Up v češtině a angličtině. Zadáte zůstatek spořicího účtu, investice, pravidelnou investici, penzijko, pojištění a úvěry a stránka spočítá body, úroveň, sazbu spořicího účtu a roční úrok, včetně kroků k další úrovni. Tmavě modrá nebo světlá stránka s barevnou stupnicí pěti úrovní, ilustracemi oblastí a přepínačem jazyka a vzhledu, podobná bankovní kalkulačce nebo věrnostní kartě.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<script>var lm=null;try{lm=localStorage.getItem('levelup-mode')}catch(e){}document.documentElement.setAttribute('data-mode',lm==='dark'?'dark':'light')</script>
+<style>
+/* VOICE work: an advisor's money tool, dense and exact
+   IDEA a weather-style scale of the five Level Up tiers with the client as a marker on it
+   PICTURE large points readout over a full-width tier scale, rate and yearly interest beside
+   COLOUR dark: navy #0b1433 ground; light: white ground, navy ink; tiers #3b4fd8, #4588cf, #4fc1c6, #f7e463, #e8452c
+   TYPE Red Hat Display 800 + Red Hat Text
+   LAYOUT laptop: inputs left, sticky result right; phone: controls, title, result, inputs, breakdown, slim sticky bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1433);--panel:light-dark(#f5f7fc,#111c44);--line:light-dark(#d9dfef,#27356c);--ink:light-dark(#0b1433,#eef1fb);--mute:light-dark(#4a5580,#a9b3d8);--field:light-dark(#ffffff,#0c1638);--barbg:light-dark(#ffffff,#08102b);--link:light-dark(#0d7a80,#4fc1c6);--t0:#3b4fd8;--t1:#4588cf;--t2:#4fc1c6;--t3:#f7e463;--t4:#e8452c;--acc:#4fc1c6;--l0:light-dark(#2c3db8,#7280e3);--l1:light-dark(#2563a6,#79a9dc);--l2:light-dark(#13777c,#80d2d6);--l3:light-dark(#7a6a00,#f9ec8f);--l4:light-dark(#bf3018,#ee7967)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05}
+a{color:var(--link)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.note{font-size:14px;color:var(--mute);margin:12px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<symbol id="ic-rez" viewBox="0 0 48 48"><ellipse cx="24" cy="42" rx="16" ry="2.5" fill="#000" opacity=".18"/><path d="M7 31c0-6 4-8 17-8s17 2 17 8-4 9-17 9-17-3-17-9z" fill="#4fc1c6"/><path d="M7 31c0 6 4 9 17 9s17-3 17-9c-2 4-7 5.5-17 5.5S9 35 7 31z" fill="#2f9ea3"/><path d="M12 26.5c3-1.3 7-1.8 12-1.8s9 .5 12 1.8" fill="none" stroke="#bdeef0" stroke-width="1.6" stroke-linecap="round"/><circle cx="24" cy="20" r="8" fill="#d9c13f"/><circle cx="23" cy="19" r="7.2" fill="#f7e463"/><circle cx="23" cy="19" r="4.2" fill="none" stroke="#d9c13f" stroke-width="1.6"/></symbol>
+<symbol id="ic-pen" viewBox="0 0 48 48"><ellipse cx="22" cy="43" rx="13" ry="2.3" fill="#000" opacity=".18"/><path d="M10 36v3.5c0 1.9 5.4 3.4 12 3.4s12-1.5 12-3.4V36z" fill="#d9c13f"/><ellipse cx="22" cy="36" rx="12" ry="3.4" fill="#f7e463"/><path d="M10 30.5V34c0 1.9 5.4 3.4 12 3.4s12-1.5 12-3.4v-3.5z" fill="#d9c13f"/><ellipse cx="22" cy="30.5" rx="12" ry="3.4" fill="#f7e463"/><path d="M22 30c0-6 0-10 1-15" fill="none" stroke="#2f7d4f" stroke-width="2.2" stroke-linecap="round"/><path d="M22.5 21c-6 1-10-2-11-8 6-1 10 2 11 8z" fill="#5cbf7a"/><path d="M22.5 21c-6 1-10-2-11-8 4 2 8 5 11 8z" fill="#3f9a5c"/><path d="M23.5 16c1-6 5-9 11-9-1 6-5 9-11 9z" fill="#5cbf7a"/><path d="M23.5 16c1-6 5-9 11-9-3 3-7 6-11 9z" fill="#3f9a5c"/></symbol>
+<symbol id="ic-inv" viewBox="0 0 48 48"><ellipse cx="25" cy="43" rx="18" ry="2.2" fill="#000" opacity=".18"/><rect x="7" y="30" width="9" height="11" fill="#3b4fd8"/><path d="M16 30l3-2v11l-3 2z" fill="#2c3cb0"/><path d="M7 30l3-2h9l-3 2z" fill="#6b7cf0"/><rect x="19" y="23" width="9" height="18" fill="#4fc1c6"/><path d="M28 23l3-2v18l-3 2z" fill="#379fa3"/><path d="M19 23l3-2h9l-3 2z" fill="#86dadd"/><rect x="31" y="15" width="9" height="26" fill="#f7e463"/><path d="M40 15l3-2v26l-3 2z" fill="#d4c048"/><path d="M31 15l3-2h9l-3 2z" fill="#fbef9a"/><path d="M36.5 13.5V4" stroke="#8b95c9" stroke-width="1.6" stroke-linecap="round"/><path d="M36.5 4.5l7 2.5-7 2.5z" fill="#e8452c"/></symbol>
+<symbol id="ic-ins" viewBox="0 0 48 48"><ellipse cx="24" cy="44.5" rx="12" ry="2" fill="#000" opacity=".18"/><path d="M24 5L10 10.5V21c0 9.5 5.8 16.8 14 21.5z" fill="#3b4fd8"/><path d="M24 5l14 5.5V21c0 9.5-5.8 16.8-14 21.5z" fill="#2c3cb0"/><path d="M12.5 12.3L24 7.8" stroke="#8d9bf5" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M17 24l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-loan" viewBox="0 0 48 48"><ellipse cx="24" cy="42.5" rx="17" ry="2.2" fill="#000" opacity=".18"/><rect x="9" y="10" width="32" height="21" rx="3.5" fill="#3b4fd8" transform="rotate(-12 24 24)"/><rect x="7" y="17" width="34" height="22" rx="3.5" fill="#4fc1c6"/><rect x="7" y="21.5" width="34" height="4" fill="#2f9ea3"/><rect x="12" y="29" width="7" height="5.5" rx="1.2" fill="#f7e463"/><path d="M24 32h12" stroke="#2f9ea3" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2.5 2"/><path d="M10.5 18.4h27" stroke="#bdeef0" stroke-width="1.4" stroke-linecap="round"/></symbol>
+<symbol id="ic-vol" viewBox="0 0 48 48"><ellipse cx="24" cy="43" rx="17" ry="2.2" fill="#000" opacity=".18"/><path d="M24 9l8.5 4.25L24 17.5l-8.5-4.25z" fill="#fbef9a"/><path d="M15.5 13.25L24 17.5V26l-8.5-4.25z" fill="#f7e463"/><path d="M24 17.5l8.5-4.25v8.5L24 26z" fill="#d4c048"/><path d="M15.5 21.75L24 26l-8.5 4.25L7 26z" fill="#6b7cf0"/><path d="M7 26l8.5 4.25v8.5L7 34.5z" fill="#3b4fd8"/><path d="M15.5 30.25L24 26v8.5l-8.5 4.25z" fill="#2c3cb0"/><path d="M32.5 21.75L41 26l-8.5 4.25L24 26z" fill="#86dadd"/><path d="M24 26l8.5 4.25v8.5L24 34.5z" fill="#4fc1c6"/><path d="M32.5 30.25L41 26v8.5l-8.5 4.25z" fill="#379fa3"/></symbol>
+<symbol id="ic-tr" viewBox="0 0 48 48"><ellipse cx="24" cy="44.5" rx="13" ry="2.2" fill="#000" opacity=".18"/><path d="M24 10h8c0 7-6 10-6.5 14 .5 4 6.5 7 6.5 14h-8z" fill="#93d9dc"/><path d="M16 10h8v28h-8c0-7 6-10 6.5-14-.5-4-6.5-7-6.5-14z" fill="#c3eef0"/><path d="M18.6 16h10.8c-1.4 3.5-3.4 5.5-4.2 7.5h-2.4c-.8-2-2.8-4-4.2-7.5z" fill="#f7e463"/><path d="M24 16h5.4c-1.4 3.5-3.4 5.5-4.2 7.5H24z" fill="#d9c13f"/><path d="M24 23.5V32" stroke="#f7e463" stroke-width="1.2"/><path d="M17.2 37.6c1.3-4.1 4.3-6 6.8-6.2 2.5.2 5.5 2.1 6.8 6.2z" fill="#f7e463"/><path d="M24 31.4c2.5.2 5.5 2.1 6.8 6.2H24z" fill="#d9c13f"/><path d="M16 10h16c0 7-6 10-6.5 14 .5 4 6.5 7 6.5 14H16c0-7 6-10 6.5-14-.5-4-6.5-7-6.5-14z" fill="none" stroke="#4fc1c6" stroke-width="1.2"/><path d="M17.8 12.5c.3 4 2.4 6.8 4 9" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".85"/><rect x="12" y="9" width="2.6" height="30" fill="#2c3cb0"/><rect x="33.4" y="9" width="2.6" height="30" fill="#2c3cb0"/><rect x="10" y="5" width="28" height="5" rx="2" fill="#3b4fd8"/><rect x="10" y="5" width="28" height="2" rx="1" fill="#6b7cf0"/><rect x="10" y="38" width="28" height="5" rx="2" fill="#3b4fd8"/><rect x="10" y="38" width="28" height="2" rx="1" fill="#6b7cf0"/></symbol>
+</svg>
+
+<style>
+.top{padding-top:clamp(20px,4vw,44px);padding-bottom:18px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;margin-bottom:8px}
+.top h1{font-size:clamp(32px,5vw,46px);font-weight:800;margin:0;text-wrap:balance}
+.top p{margin:0;color:var(--mute);max-width:70ch}
+.ctl{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-left:auto}
+.seg{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px;flex:none}
+.seg button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--mute);font-size:15px}
+.seg.ico button{padding:0 12px}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#0b1433;font-weight:700}
+.seg svg{width:20px;height:20px;display:block}
+@media(max-width:600px){.hd{flex-direction:column-reverse;align-items:stretch}.ctl{margin-left:0}}
+.bar{position:fixed;top:0;left:0;right:0;z-index:9;display:none;gap:6px 12px;align-items:baseline;flex-wrap:wrap;padding:10px 16px;background:var(--barbg);border-bottom:1px solid var(--line);font-size:15px;transform:translateY(-110%);transition:transform .25s ease}
+.bar b{font-family:"Red Hat Display",system-ui,sans-serif;font-size:21px}
+.bar.on{transform:none}
+@media(max-width:899px){.bar{display:flex}}
+</style>
+<header class="wrap top">
+<div class="hd">
+<h1 data-i="title">Level Up kalkulačka</h1>
+<div class="ctl">
+<div class="seg" id="langSeg" role="group" aria-label="Jazyk / Language"><button type="button" data-lang="cs" lang="cs" aria-pressed="true">Česky</button><button type="button" data-lang="en" lang="en" aria-pressed="false">English</button></div>
+<div class="seg ico" id="modeSeg" role="group" aria-label="Vzhled / Appearance">
+<button type="button" data-mode-btn="light" data-ia="m_light" aria-label="Světlý režim" title="Světlý režim" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
+<button type="button" data-mode-btn="dark" data-ia="m_dark" aria-label="Tmavý režim" title="Tmavý režim" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div>
+</div>
+</div>
+<p data-i="lead">Body, úroveň a sazba spořicího účtu podle pravidel programu Level Up České spořitelny platných k 8. 12. 2026. Neoficiální orientační výpočet pro poradce.</p>
+</header>
+<div class="bar" id="bar" aria-hidden="true"></div>
+
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);grid-template-areas:"form res";gap:24px;align-items:start;padding-bottom:32px}
+#f{grid-area:form;display:grid;gap:16px}
+.res{grid-area:res;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;display:grid;gap:16px;border-radius:14px}
+@media(max-width:899px){.app{display:flex;flex-direction:column;align-items:stretch;gap:16px}.res{display:contents}#main{order:1}#f{order:2}#detail{order:3}}
+.row1{display:flex;align-items:flex-end;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.pts{font-size:clamp(64px,11vw,96px);font-weight:800;line-height:.85}
+.unit{font-size:18px;color:var(--mute);margin-left:8px}
+.lvl{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;font-size:clamp(28px,4vw,34px);line-height:1.05;text-align:right}
+.lvl small{display:block;font:500 14px/1.4 "Red Hat Text",system-ui,sans-serif;color:var(--mute);letter-spacing:0}
+.thr{position:relative;height:18px;margin-top:22px;font-size:13px;color:var(--mute)}
+.thr span{position:absolute;transform:translateX(-50%)}
+.scale{position:relative;margin:10px 0 8px}
+.zones{display:flex;height:18px;border-radius:9px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.z{height:100%;opacity:.3;transition:opacity .3s}
+.z.cur{opacity:1}
+.mk{position:absolute;top:-6px;bottom:-6px;width:5px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 3px var(--panel);transform:translateX(-50%);transition:left .35s ease}
+.ticks{display:flex;font-size:13px;color:var(--mute)}
+.ticks span{text-align:center;white-space:nowrap;overflow:hidden}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:14px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.fg b{display:block;font-family:"Red Hat Display",system-ui,sans-serif;font-size:26px;font-weight:800;white-space:nowrap}
+.fg span{display:block;font-size:13px;color:var(--mute);line-height:1.35}
+.warn{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--t4) 18%,transparent);border:1px solid color-mix(in srgb,var(--t4) 55%,transparent);font-size:14px}
+.warn:empty{display:none}
+</style>
+<main class="wrap app">
+<aside class="res">
+<section class="card" id="main">
+<div class="row1" aria-live="polite">
+<div><span class="pts big" id="pts">0</span><span class="unit" id="ptsU">bodů</span></div>
+<div class="lvl" id="lvl">Start<small></small></div>
+</div>
+<div class="thr" id="thr" aria-hidden="true"></div>
+<div class="scale" aria-hidden="true"><div class="zones" id="zones"></div><i class="mk" id="mk"></i></div>
+<div class="ticks" id="ticks" aria-hidden="true"></div>
+<div class="figs">
+<div class="fg"><b id="rA">–</b><span data-i="f_auto">automatická sazba do 400&nbsp;000&nbsp;Kč</span></div>
+<div class="fg"><b id="rM">–</b><span data-i="f_max">se všemi úrokovými odměnami</span></div>
+<div class="fg"><b id="iN">–</b><span id="iL">čistý úrok za rok</span></div>
+</div>
+<p class="warn" id="warn"></p>
+</section>
+
+<style>
+#detail h2{font-size:22px;margin:0 0 12px}
+#detail h2+p{margin-top:-6px}
+.parts{display:grid;gap:8px;margin-bottom:22px}
+.pr{display:grid;grid-template-columns:10.5em minmax(0,1fr) max-content;gap:10px;align-items:center;font-size:15px}
+.prn{display:inline-flex;align-items:center;gap:8px}
+.ic2{width:26px;height:26px;flex:none;display:inline-block}
+.pr i{height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:block}
+.pr i em{display:block;height:100%;background:var(--t2);border-radius:4px;transition:width .3s}
+.pr b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tips{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.tips li{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;line-height:1.4}
+.tips li b{flex:none;min-width:2.6em;text-align:center;padding:2px 8px;border-radius:999px;border:1px solid var(--link);color:var(--link);font-size:14px}
+.tips li.pick{border-color:var(--t2)}
+.tips li.pick b{background:var(--t2);border-color:var(--t2);color:#0b1433}
+.frag{font-size:14px;color:var(--mute);margin:12px 0 0}
+</style>
+<section class="card" id="detail">
+<h2 data-i="d_h">Rozpis bodů</h2>
+<div class="parts" id="parts"></div>
+<h2 id="nH">Co přidat</h2>
+<p class="note" id="nP"></p>
+<ol class="tips" id="tips"></ol>
+<p class="frag" id="frag"></p>
+</section>
+</aside>
+
+<style>
+.grp h2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;font-size:22px;margin:0}
+.gt{display:inline-flex;align-items:center;gap:12px}
+.ic{width:46px;height:46px;flex:none}
+.grp h2 .sub{font:500 14px/1.3 "Red Hat Text",system-ui,sans-serif;color:var(--mute);letter-spacing:0;white-space:nowrap}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:0 18px}
+.fld{display:grid;gap:6px;margin-top:14px;align-content:start}
+.fld>label{font-weight:500;line-height:1.3}
+.inp{display:flex;align-items:center;height:48px;padding:0 14px;background:var(--field);border:1px solid var(--line);border-radius:10px}
+.inp:focus-within{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
+.inp input{flex:1;width:100%;height:100%;background:transparent;border:0;outline:0;color:var(--ink);font:16px "Red Hat Text",system-ui,sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.inp span{margin-left:8px;color:var(--mute)}
+.hint{font-size:13px;color:var(--mute);line-height:1.4}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button,.pre button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:15px}
+.chips button:hover,.pre button:hover{border-color:var(--acc)}
+.chk{display:flex;gap:12px;align-items:center;min-height:44px;padding:4px 0;cursor:pointer;line-height:1.35}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--acc);margin:0}
+.chk em{margin-left:auto;font-style:normal;color:var(--mute);font-size:14px;white-space:nowrap}
+.list{margin-top:8px;border-top:1px solid var(--line)}
+.list .chk{border-bottom:1px solid var(--line)}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pre button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#0b1433;font-weight:700}
+.pre .rs{margin-left:auto;border-style:dashed}
+@media(max-width:600px){.pre{flex-wrap:nowrap;overflow-x:auto;margin-right:-20px;padding:0 20px 6px 0;scroll-snap-type:x proximity}.pre button{flex:none;scroll-snap-align:start}.pre .rs{margin-left:0}}
+</style>
+<form id="f" autocomplete="off" novalidate>
+<section class="card grp">
+<h2><span data-i="g_pre">Příklady z analýzy</span> <span class="sub" data-i="g_pre_s">klepnutím načtete</span></h2>
+<div class="pre" id="pre"></div>
+<p class="note" id="loaded"></p>
+</section>
+
+<section class="card grp">
+<h2><span class="gt"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-rez"/></svg><span data-i="g_rez">Rezerva</span></span> <span class="sub" id="bRez">0 z 4</span></h2>
+<div class="g2">
+<div class="fld"><label for="sav" data-i="l_sav">Spořicí účet, zůstatek</label><div class="inp"><input id="sav" inputmode="numeric"><span data-i="cur">Kč</span></div>
+<div class="chips"><button type="button" data-for="sav" data-v="25000">25 000</button><button type="button" data-for="sav" data-v="75000">75 000</button><button type="button" data-for="sav" data-v="400000">400 000</button></div></div>
+<div class="fld"><label for="td" data-i="l_td">Termínovaný vklad</label><div class="inp"><input id="td" inputmode="numeric"><span data-i="cur">Kč</span></div>
+<span class="hint" data-i="h_td">Dá jen bod za zůstatek od 1&nbsp;000&nbsp;Kč, do rezervy 25&nbsp;000 a 75&nbsp;000&nbsp;Kč se nepočítá.</span></div>
+</div>
+<label class="chk"><input type="checkbox" id="savdep"><span data-i="c_savdep">Každý měsíc pošle na spořicí účet nějakou částku (i přes Platím a spořím)</span><em>+1</em></label>
+</section>
+
+<section class="card grp">
+<h2><span class="gt"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-pen"/></svg><span data-i="g_pen">Penze</span></span> <span class="sub" id="bPen">0 z 3</span></h2>
+<div class="g2">
+<div class="fld"><label for="penbal" data-i="l_penbal">Penzijko, DIP, penzijní připojištění nebo stavební spoření, zůstatek</label><div class="inp"><input id="penbal" inputmode="numeric"><span data-i="cur">Kč</span></div></div>
+<div class="fld"><label for="penpay" data-i="l_penpay">Měsíční platba do jednoho z nich</label><div class="inp"><input id="penpay" inputmode="numeric"><span data-i="cur">Kč</span></div>
+<div class="chips"><button type="button" data-for="penpay" data-v="500">500</button><button type="button" data-for="penpay" data-v="1700">1 700</button></div></div>
+</div>
+</section>
+
+<section class="card grp">
+<h2><span class="gt"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-inv"/></svg><span data-i="g_inv">Investice</span></span> <span class="sub" id="bInv">0 z 4</span></h2>
+<div class="g2">
+<div class="fld"><label for="inv" data-i="l_inv">Cenné papíry na majetkovém účtu, hodnota</label><div class="inp"><input id="inv" inputmode="numeric"><span data-i="cur">Kč</span></div>
+<span class="hint" data-i="h_inv">Bez DIP, ten patří do penze.</span></div>
+<div class="fld"><label for="reg" data-i="l_reg">Pravidelné investice měsíčně, součet pokynů</label><div class="inp"><input id="reg" inputmode="numeric"><span data-i="cur">Kč</span></div>
+<div class="chips"><button type="button" data-for="reg" data-v="500">500</button><button type="button" data-for="reg" data-v="2000">2 000</button></div></div>
+</div>
+<label class="chk"><input type="checkbox" id="oneoff"><span data-i="c_oneoff">Jednorázový nákup za aspoň 100&nbsp;000&nbsp;Kč v jednom dni, v posledních 12 měsících</span><em>+1</em></label>
+</section>
+
+<section class="card grp">
+<h2><span class="gt"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-ins"/></svg><span data-i="g_ins">Pojištění</span></span> <span class="sub" id="bIns">0 z 6</span></h2>
+<div class="list">
+<label class="chk"><input type="checkbox" id="inslife"><span data-i="c_inslife">Životní pojištění</span><em>+3</em></label>
+<label class="chk"><input type="checkbox" id="insprop"><span data-i="c_insprop">Domácnost, nemovitost, povinné ručení, havarijní nebo odpovědnost</span><em>+2</em></label>
+<label class="chk"><input type="checkbox" id="inssmall"><span data-i="c_inssmall">Dlouhodobé cestovní, pojištění karty, účtu, osobních věcí nebo schopnosti splácet</span><em>+1</em></label>
+</div>
+<p class="hint" data-i="h_ins">Body dostane pojistník. Počítá se i pojištění Kooperativy sjednané přes Českou spořitelnu.</p>
+</section>
+
+<section class="card grp">
+<h2><span class="gt"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-loan"/></svg><span data-i="g_loan">Úvěry a karty</span></span> <span class="sub" id="bLoan">0 bodů</span></h2>
+<div class="list">
+<label class="chk"><input type="checkbox" id="mort"><span data-i="c_mort">Hypotéka (dlužník i spoludlužník)</span><em>+1</em></label>
+<label class="chk"><input type="checkbox" id="unsec"><span data-i="c_unsec">Nezajištěný úvěr</span><em>+1</em></label>
+<label class="chk"><input type="checkbox" id="car"><span data-i="c_car">Úvěr na auto nebo leasing</span><em>+1</em></label>
+<label class="chk"><input type="checkbox" id="bsloan"><span data-i="c_bsloan">Úvěr ze stavebního spoření</span><em>+1</em></label>
+<label class="chk"><input type="checkbox" id="cc"><span data-i="c_cc">Kreditní karta nebo Peníze na klik</span><em>+1</em></label>
+</div>
+<div class="g2">
+<div class="fld"><label for="loanbal" data-i="l_loanbal">Zůstatek úvěrů ve skupině ČS</label><div class="inp"><input id="loanbal" inputmode="numeric"><span data-i="cur">Kč</span></div>
+<span class="hint" data-i="h_loanbal">Počítá se do objemu.</span></div>
+<div class="fld"><label for="newloan" data-i="l_newloan">Nový úvěr za posledních 12 měsíců</label><div class="inp"><input id="newloan" inputmode="numeric"><span data-i="cur">Kč</span></div>
+<span class="hint" data-i="h_newloan">Bod za každých 100&nbsp;000&nbsp;Kč, nejvýš 3 za úvěr.</span></div>
+</div>
+</section>
+
+<section class="card grp">
+<h2><span class="gt"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-vol"/></svg><span data-i="g_vol">Objem a ostatní</span></span> <span class="sub" id="bVol">0 bodů</span></h2>
+<div class="g2">
+<div class="fld"><label for="other" data-i="l_other">Další úspory ve skupině ČS, např. běžný účet</label><div class="inp"><input id="other" inputmode="numeric"><span data-i="cur">Kč</span></div></div>
+<div class="fld"><span class="hint" id="volTxt"></span></div>
+</div>
+<label class="chk"><input type="checkbox" id="penvol"><span data-i="c_penvol">Počítat do objemu i penzijko a stavební spoření</span></label>
+<label class="chk"><input type="checkbox" id="trans"><span data-i="c_trans">Přechodové body z akce k 30. 9. 2026, platí do 30. 9. 2027</span><em>+3</em></label>
+<div class="list">
+<label class="chk"><input type="checkbox" id="george" checked><span data-i="c_george">Používá George v mobilu a souhlasil s podmínkami programu</span></label>
+<label class="chk"><input type="checkbox" id="premier"><span data-i="c_premier">Má Erste Premier nebo Erste Private Banking</span></label>
+</div>
+</section>
+</form>
+</main>
+
+<style>
+.foot{padding-bottom:40px;font-size:14px;color:var(--mute)}
+.foot p{max-width:80ch;margin:0 0 8px}
+</style>
+<footer class="wrap foot">
+<p data-i="foot1">Orientační výpočet podle veřejných pravidel programu Level Up České spořitelny, stav k 8. 12. 2026. Rozhoduje zařazení, které klient vidí v Georgi; banka může pravidla i sazby měnit. Objem tvoří spořicí účet, termínovaný vklad, investice, další úspory a úvěry ve skupině ČS, přesnou metodiku banky je dobré ověřit. Úrok je čistý po 15% dani za celý rok při stejném zůstatku.</p>
+<p data-i="foot2">Kalkulačka nic neodesílá, rozpracované údaje drží jen tato karta prohlížeče. Zdroje: <a href="https://cdn.erstegroup.com/content/dam/cz/csas/www_csas_cz/dokumenty/produkty/osobni-finance/level-up/podminky-level-up.pdf">podmínky programu Level Up</a>, <a href="https://www.csas.cz/banka/content/inet/internet/cs/RR_SK.MRK..xml,pdf_IE">pravidla akce se sazbami spořicího účtu</a>, <a href="https://www.csas.cz/static_internet/cs/Marketing/Marketingove_akce_a_kampane/Ostatni/Prilohy/pravidla_akce_body_navic.pdf">pravidla přechodových bodů</a>.</p>
+</footer>
+
+<script>
+{
+const T=[0,4,7,10,18],AUTO=[0.20,0.55,3.00,3.80,3.80],REW=[0,0.20,0.30,0.40,0.50],COL=['#3b4fd8','#4588cf','#4fc1c6','#f7e463','#e8452c'];
+const LIMIT=400000,TAX=0.15,SMAX=24,KEY='levelup-kalk-v1',LKEY='levelup-lang',MKEY='levelup-mode',NB=String.fromCharCode(160);
+const NUM=['sav','td','penbal','penpay','inv','reg','loanbal','newloan','other'];
+const CHK=['savdep','oneoff','inslife','insprop','inssmall','mort','unsec','car','bsloan','cc','penvol','trans','george','premier'];
+const P={
+A:{n:{cs:'Spořivý investor',en:'Saver and investor'},v:{sav:80000,savdep:true,inv:40000,reg:2000,penbal:30000,penpay:1700}},
+B:{n:{cs:'Investor bez penzijka',en:'Investor without pension'},v:{sav:400000,savdep:true,inv:600000,reg:2000,oneoff:true}},
+C:{n:{cs:'Majetnější, málo aktivit',en:'Wealthier, little activity'},v:{sav:400000,savdep:true,inv:1600000,reg:500}},
+D:{n:{cs:'Mladý klient',en:'Young client'},v:{sav:30000,savdep:true,inv:10000,reg:2000,penbal:5000,penpay:1700}},
+E:{n:{cs:'S přechodovými body',en:'With transition points'},v:{sav:150000,savdep:true,inv:60000,reg:2000,trans:true}},
+F:{n:{cs:'Investor s majetkem',en:'Investor with assets'},v:{sav:400000,savdep:true,inv:3100000,reg:2000,oneoff:true,penbal:40000,penpay:1700}},
+G:{n:{cs:'Rodina se zajištěním',en:'Family with cover'},v:{sav:150000,savdep:true,inv:350000,reg:2000,penbal:40000,penpay:1700,inslife:true,insprop:true,inssmall:true,cc:true}},
+H:{n:{cs:'Jen spoření a investice',en:'Savings and investments only'},v:{sav:400000,savdep:true,inv:4600000,reg:2000,oneoff:true}},
+I:{n:{cs:'Hypoteční klient',en:'Mortgage client'},v:{sav:75000,savdep:true,inv:20000,reg:2000,penbal:40000,penpay:1700,mort:true,loanbal:3500000}}
+};
+const EN={
+title:'Level Up calculator',
+lead:'Points, level and savings account rate under the rules of Česká spořitelna’s Level Up programme as of 8 December 2026. An unofficial, indicative calculation for advisers.',
+f_auto:'automatic rate on up to 400,000&nbsp;CZK',f_max:'with all interest rewards',d_h:'Points breakdown',
+g_pre:'Examples from the analysis',g_pre_s:'tap to load',g_rez:'Reserve',g_pen:'Pension',g_inv:'Investments',g_ins:'Insurance',g_loan:'Loans and cards',g_vol:'Volume and other',
+cur:'CZK',l_sav:'Savings account balance',l_td:'Term deposit',
+h_td:'Only earns the point for a balance of 1,000&nbsp;CZK or more; it does not count towards the 25,000 and 75,000&nbsp;CZK reserve.',
+c_savdep:'Sends some amount to the savings account every month (also via Platím a spořím)',
+l_penbal:'Supplementary pension savings, DIP, pension insurance or building savings, balance',l_penpay:'Monthly payment into one of them',
+l_inv:'Securities in the securities account, value',h_inv:'Excluding DIP, which counts under pension.',l_reg:'Regular investments per month, all orders combined',
+c_oneoff:'One-off purchase of at least 100,000&nbsp;CZK in a single day within the last 12 months',
+c_inslife:'Life insurance',c_insprop:'Home, property, motor third-party liability, comprehensive car or liability insurance',
+c_inssmall:'Long-term travel, card, account, personal belongings or payment protection insurance',
+h_ins:'Points go to the policyholder. Kooperativa insurance arranged through Česká spořitelna also counts.',
+c_mort:'Mortgage (borrower and co-borrower)',c_unsec:'Unsecured loan',c_car:'Car loan or leasing',c_bsloan:'Building savings loan',c_cc:'Credit card or Peníze na klik',
+l_loanbal:'Outstanding loans within the ČS group',h_loanbal:'Counts towards volume.',l_newloan:'New loan in the last 12 months',h_newloan:'One point per 100,000&nbsp;CZK, up to 3 per loan.',
+l_other:'Other savings within the ČS group, e.g. current account',c_penvol:'Also count pension and building savings towards volume',
+c_trans:'Transition points from the promotion as of 30 Sep 2026, valid until 30 Sep 2027',
+c_george:'Uses George on a phone and has accepted the programme terms',c_premier:'Has Erste Premier or Erste Private Banking',
+foot1:'Indicative calculation based on the public rules of Česká spořitelna’s Level Up programme as of 8 December 2026. What counts is the level the client sees in George; the bank may change its rules and rates. Volume includes the savings account, term deposit, investments, other savings and loans within the ČS group; the bank’s exact method is worth checking. Interest is net of 15% tax for a full year at an unchanged balance.',
+foot2:'The calculator sends nothing; work in progress stays only in this browser tab. Sources, in Czech: <a href="https://cdn.erstegroup.com/content/dam/cz/csas/www_csas_cz/dokumenty/produkty/osobni-finance/level-up/podminky-level-up.pdf">Level Up programme terms</a>, <a href="https://www.csas.cz/banka/content/inet/internet/cs/RR_SK.MRK..xml,pdf_IE">promotion rules with savings account rates</a>, <a href="https://www.csas.cz/static_internet/cs/Marketing/Marketingove_akce_a_kampane/Ostatni/Prilohy/pravidla_akce_body_navic.pdf">transition points rules</a>.',
+m_light:'Light mode',m_dark:'Dark mode'
+};
+const TX={
+cs:{N:['Start','Úroveň 1','Úroveň 2','Úroveň 3','Úroveň 4'],RNG:['0–3 body','4–6 bodů','7–9 bodů','10–17 bodů','18 a více bodů'],
+ pl:n=>n===1?'bod':(n>=2&&n<=4?'body':'bodů'),of:(a,b)=>`${a} z ${b}`,low:i=>i?`úroveň ${i}`:'úroveň Start',
+ iL0:'čistý úrok za rok',iL:m=>`čistý úrok za rok, s odměnami až ${m}`,
+ wP:'Klienti Erste Premier a Erste Private Banking se do Level Up nezařazují. Body jsou jen orientační.',
+ wG:'Bez George v mobilu se klient do úrovní nezařazuje: sazba 0,20 %, s Plus účtem a aspoň 1 mil. Kč úspor 2,00 %.',
+ out:'mimo program',upto:'až',vol:(v,p,u,s)=>`Objem ve skupině ČS: ${v}, tedy ${p} ${u} (bod za každých celých ${s}).`,
+ rows:['Rezerva','Penze','Investice','Pojištění','Úvěry a karty','Objem','Přechodové'],
+ nH:(l,n,u)=>`Do úrovně ${l} chybí ${n} ${u}`,l4:'Automatická sazba se na úrovni 4 nemění, přibude jen čtvrtá odměna. ',
+ path:v=>`Zvýrazněné kroky stačí v tomto pořadí. Jen objemem by chybělo ${v} ve skupině ČS.`,
+ top:'Nejvyšší úroveň',above:(n,u)=>`Klient má ${n} ${u} nad hranicí úrovně 4.`,
+ fT:l=>`Bez přechodových bodů (do 30. 9. 2027) by klesl na ${l}.`,fO:l=>`Bod za jednorázový nákup drží 12 měsíců, bez něj by klesl na ${l}.`,
+ loaded:(k,n)=>`Vyplněno příkladem ${k} z analýzy: ${n}. Přepište vlastními čísly klienta.`,reset:'Vymazat vše',title:'Level Up kalkulačka',
+ t:{dep:()=>'Posílat na spořicí účet každý měsíc jakoukoli částku, stačí malý trvalý příkaz',
+  rez:(a,b)=>`Rezerva ${a} na spořicím účtu, chybí ${b}`,reg:(a,b)=>`Pravidelná investice do fondů ${a} měsíčně${b?`, teď ${b}`:''}`,
+  pen:a=>`Penzijko ${a} měsíčně, zároveň maximální státní příspěvek`,cc:()=>'Kreditní karta nebo Peníze na klik',
+  one:a=>`Jednorázový nákup do fondů za ${a} v jednom dni, bod drží 12 měsíců`,vol:a=>`O ${a} vyšší objem ve skupině ČS, nejlépe ve fondech`,
+  sml:()=>'Dlouhodobé cestovní pojištění nebo pojištění karty, pokud ho klient potřebuje',prp:()=>'Pojištění domácnosti, nemovitosti nebo auta, pokud ho klient potřebuje',
+  life:()=>'Životní pojištění, pokud ho klient potřebuje'}},
+en:{N:['Start','Level 1','Level 2','Level 3','Level 4'],RNG:['0–3 points','4–6 points','7–9 points','10–17 points','18 or more points'],
+ pl:n=>n===1?'point':'points',of:(a,b)=>`${a} of ${b}`,low:i=>i?`level ${i}`:'the Start level',
+ iL0:'net interest per year',iL:m=>`net interest per year, up to ${m} with rewards`,
+ wP:'Erste Premier and Erste Private Banking clients are not included in Level Up. The points are indicative only.',
+ wG:'Without George on a phone the client is not placed in a level: the rate is 0.20%, or 2.00% with a Plus account and at least 1 million CZK in savings.',
+ out:'outside the programme',upto:'up to',vol:(v,p,u,s)=>`Volume within the ČS group: ${v}, i.e. ${p} ${u} (one point per full ${s}).`,
+ rows:['Reserve','Pension','Investments','Insurance','Loans and cards','Volume','Transition'],
+ nH:(l,n,u)=>`${n} ${u} short of level ${l}`,l4:'The automatic rate does not change at level 4; only a fourth reward is added. ',
+ path:v=>`The highlighted steps are enough, in this order. Volume alone would take ${v} more within the ČS group.`,
+ top:'Top level',above:(n,u)=>`The client is ${n} ${u} above the level 4 threshold.`,
+ fT:l=>`Without the transition points (valid until 30 Sep 2027) the client would drop to ${l}.`,fO:l=>`The one-off purchase point lasts 12 months; without it the client would drop to ${l}.`,
+ loaded:(k,n)=>`Filled in with example ${k} from the analysis: ${n}. Replace with the client’s own figures.`,reset:'Clear all',title:'Level Up calculator',
+ t:{dep:()=>'Send any amount to the savings account every month; a small standing order is enough',
+  rez:(a,b)=>`A reserve of ${a} in the savings account, ${b} short`,reg:(a,b)=>`Regular investment into funds of ${a} a month${b?`, currently ${b}`:''}`,
+  pen:a=>`Supplementary pension savings of ${a} a month, which also earns the maximum state contribution`,cc:()=>'Credit card or Peníze na klik',
+  one:a=>`One-off purchase into funds of ${a} in a single day; the point lasts 12 months`,vol:a=>`${a} more volume within the ČS group, ideally in funds`,
+  sml:()=>'Long-term travel or card insurance, if the client needs it',prp:()=>'Home, property or car insurance, if the client needs it',
+  life:()=>'Life insurance, if the client needs it'}}
+};
+let L='cs',cur='';
+const $=id=>document.getElementById(id);
+const root=document.documentElement;
+const X=()=>TX[L];
+const loc=()=>L==='en'?'en-GB':'cs-CZ';
+const fmt=v=>Math.round(v).toLocaleString(loc());
+const money=v=>fmt(v)+NB+(L==='en'?'CZK':'Kč');
+const pct=v=>v.toLocaleString(loc(),{minimumFractionDigits:2,maximumFractionDigits:2})+(L==='en'?'%':NB+'%');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const num=id=>{const d=$(id).value.replace(/[^\d]/g,'');return d?Number(d):0};
+function read(){const s={};NUM.forEach(k=>{s[k]=num(k)});CHK.forEach(k=>{s[k]=$(k).checked});return s}
+const CS={},CSA={};
+document.querySelectorAll('[data-i]').forEach(el=>{if(!(el.dataset.i in CS))CS[el.dataset.i]=el.innerHTML});
+document.querySelectorAll('[data-ia]').forEach(el=>{CSA[el.dataset.ia]=el.getAttribute('aria-label')});
+
+function score(s){
+  const rez=(s.sav>=1000||s.td>=1000?1:0)+(s.savdep?1:0)+(s.sav>=25000?1:0)+(s.sav>=75000?1:0);
+  const pen=(s.penbal>=1000?1:0)+(s.penpay>=500?1:0)+(s.penpay>=1700?1:0);
+  const inv=(s.inv>=1000?1:0)+(s.reg>=500?1:0)+(s.reg>=2000?1:0)+(s.oneoff?1:0);
+  const ins=Math.min(6,(s.inslife?3:0)+(s.insprop?2:0)+(s.inssmall?1:0));
+  const loan=(s.mort?1:0)+(s.unsec?1:0)+(s.car?1:0)+(s.bsloan?1:0)+(s.cc?1:0)+Math.min(3,Math.floor(s.newloan/100000));
+  const vol=s.sav+s.td+s.inv+s.other+s.loanbal+(s.penvol?s.penbal:0);
+  const volP=Math.floor(vol/500000),tr=s.trans?3:0;
+  const pts=rez+pen+inv+ins+loan+volP+tr;
+  return {rez,pen,inv,ins,loan,vol,volP,tr,pts,lv:lvOf(pts)};
+}
+function lvOf(p){let l=0;T.forEach((t,i)=>{if(p>=t)l=i});return l}
+function rates(lv){let m=AUTO[lv];for(let i=1;i<=lv;i++)m+=REW[i];return {a:AUTO[lv],m:Math.round(m*100)/100}}
+const yearly=(bal,r)=>(Math.min(bal,LIMIT)*r/100+Math.max(0,bal-LIMIT)*0.0001)*(1-TAX);
+
+function tips(s,r){
+  const w=X().t,t=[];
+  if(!s.savdep)t.push([w.dep(),1]);
+  if(s.sav<75000)t.push([w.rez(money(75000),money(75000-s.sav)),(s.sav>=1000||s.td>=1000?0:1)+(s.sav<25000?1:0)+1]);
+  if(s.reg<2000)t.push([w.reg(money(2000),s.reg?money(s.reg):''),(s.reg<500?1:0)+1+(s.inv<1000?1:0)]);
+  if(s.penpay<1700)t.push([w.pen(money(1700)),(s.penbal<1000?1:0)+(s.penpay<500?1:0)+1]);
+  if(!s.cc)t.push([w.cc(),1]);
+  if(!s.oneoff)t.push([w.one(money(100000)),1]);
+  t.push([w.vol(money(500000-r.vol%500000)),1]);
+  if(!s.inssmall)t.push([w.sml(),1]);
+  if(!s.insprop)t.push([w.prp(),2]);
+  if(!s.inslife)t.push([w.life(),3]);
+  return t;
+}
+
+const zones=[[0,4],[4,7],[7,10],[10,18],[18,SMAX]];
+$('zones').innerHTML=zones.map((z,i)=>`<span class="z" data-i-z="${i}" style="width:${(z[1]-z[0])/SMAX*100}%;background:${COL[i]}"></span>`).join('');
+$('ticks').innerHTML=zones.map((z,i)=>`<span style="width:${(z[1]-z[0])/SMAX*100}%">${i?i:'Start'}</span>`).join('');
+$('thr').innerHTML=T.slice(1).map(t=>`<span style="left:${t/SMAX*100}%">${t}</span>`).join('');
+function renderPre(){
+  $('pre').innerHTML=Object.keys(P).map(k=>`<button type="button" data-p="${k}" aria-pressed="${k===cur}" title="${esc(P[k].n[L])}">${k} · ${esc(P[k].n[L])}</button>`).join('')+`<button type="button" class="rs" id="reset">${esc(X().reset)}</button>`;
+}
+
+function update(){
+  const s=read(),r=score(s),q=rates(r.lv),ok=s.george&&!s.premier,x=X();
+  $('pts').textContent=r.pts;$('ptsU').textContent=x.pl(r.pts);
+  $('lvl').innerHTML=`<span style="color:var(--l${r.lv})">${x.N[r.lv]}</span><small>${x.RNG[r.lv]}</small>`;
+  document.querySelectorAll('.z').forEach(z=>z.classList.toggle('cur',Number(z.dataset.iZ)===r.lv));
+  $('mk').style.left=(Math.min(r.pts,SMAX-0.5)+0.5)/SMAX*100+'%';
+  const a=ok?q.a:0.20,m=ok?q.m:0.20;
+  $('rA').textContent=s.premier?'–':pct(a);$('rM').textContent=s.premier?'–':pct(m);
+  $('iN').textContent=s.premier?'–':money(yearly(s.sav,a));
+  $('iL').textContent=s.premier?x.iL0:x.iL(money(yearly(s.sav,m)));
+  $('warn').textContent=s.premier?x.wP:(!s.george?x.wG:'');
+  $('bar').innerHTML=`<b>${r.pts}</b> ${x.pl(r.pts)} · ${x.N[r.lv]} · ${s.premier?x.out:pct(a)+' ('+x.upto+' '+pct(m)+')'}`;
+  $('bRez').textContent=x.of(r.rez,4);$('bPen').textContent=x.of(r.pen,3);$('bInv').textContent=x.of(r.inv,4);$('bIns').textContent=x.of(r.ins,6);
+  $('bLoan').textContent=`${r.loan} ${x.pl(r.loan)}`;$('bVol').textContent=`${r.volP+r.tr} ${x.pl(r.volP+r.tr)}`;
+  $('volTxt').textContent=x.vol(money(r.vol),r.volP,x.pl(r.volP),money(500000));
+  const IC=['rez','pen','inv','ins','loan','vol','tr'];
+  const rows=[[r.rez,4],[r.pen,3],[r.inv,4],[r.ins,6],[r.loan,8],[r.volP,Math.max(4,r.volP)],[r.tr,3]];
+  $('parts').innerHTML=rows.map(([v,mx],i)=>`<div class="pr"><span class="prn">${IC[i]?`<svg class="ic2" aria-hidden="true" focusable="false"><use href="#ic-${IC[i]}"/></svg>`:'<span class="ic2"></span>'}${x.rows[i]}</span><i><em style="width:${Math.min(100,v/mx*100)}%"></em></i><b>${v} ${x.pl(v)}</b></div>`).join('');
+  const all=tips(s,r);
+  if(r.lv<4){
+    const need=T[r.lv+1]-r.pts;let acc=0;const pick=new Set();
+    all.forEach((t,i)=>{if(acc<need){pick.add(i);acc+=t[1]}});
+    $('nH').textContent=x.nH(r.lv+1,need,x.pl(need));
+    $('nP').textContent=(r.lv===3?x.l4:'')+x.path(money((r.volP+need)*500000-r.vol));
+    $('tips').innerHTML=all.map((t,i)=>`<li class="${pick.has(i)?'pick':''}"><span>${esc(t[0])}</span><b>+${t[1]}</b></li>`).join('');
+  }else{
+    $('nH').textContent=x.top;$('nP').textContent=x.above(r.pts-18,x.pl(r.pts-18));$('tips').innerHTML='';
+  }
+  const fr=[];
+  if(s.trans&&lvOf(r.pts-3)<r.lv)fr.push(x.fT(x.low(lvOf(r.pts-3))));
+  if(s.oneoff&&lvOf(r.pts-1)<r.lv)fr.push(x.fO(x.low(lvOf(r.pts-1))));
+  $('frag').textContent=fr.join(' ');
+  try{sessionStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
+  return s;
+}
+
+function load(v){
+  NUM.forEach(k=>{$(k).value=v[k]?fmt(v[k]):''});
+  CHK.forEach(k=>{$(k).checked=k==='george'?v.george!==false:!!v[k]});
+  update();
+}
+function mark(k){
+  cur=k;
+  document.querySelectorAll('#pre [data-p]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===k)));
+  $('loaded').textContent=k?X().loaded(k,P[k].n[L]):'';
+}
+function setLang(l){
+  L=l==='en'?'en':'cs';
+  root.lang=L;document.title=X().title;
+  document.querySelectorAll('[data-i]').forEach(el=>{const k=el.dataset.i;el.innerHTML=L==='en'?EN[k]:CS[k]});
+  document.querySelectorAll('[data-ia]').forEach(el=>{const v=L==='en'?EN[el.dataset.ia]:CSA[el.dataset.ia];el.setAttribute('aria-label',v);el.setAttribute('title',v)});
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===L)));
+  document.querySelectorAll('[data-for]').forEach(b=>{b.textContent=fmt(Number(b.dataset.v))});
+  NUM.forEach(k=>{const v=num(k);$(k).value=v?fmt(v):''});
+  renderPre();mark(cur);update();
+  try{localStorage.setItem(LKEY,L)}catch(e){}
+}
+function pickLang(){
+  const h=location.hash.slice(1);if(h==='cs'||h==='en')return h;
+  try{const s=localStorage.getItem(LKEY);if(s==='cs'||s==='en')return s}catch(e){}
+  const n=String(navigator.language||'cs').toLowerCase();
+  return n.startsWith('cs')||n.startsWith('sk')?'cs':'en';
+}
+
+const mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
+function mode(){
+  const m=root.getAttribute('data-mode');if(m==='light'||m==='dark')return m;
+  const t=root.getAttribute('data-theme');if(t==='light'||t==='dark')return t;
+  return mq&&mq.matches?'light':'dark';
+}
+function syncMode(){const m=mode();document.querySelectorAll('[data-mode-btn]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modeBtn===m)))}
+$('modeSeg').addEventListener('click',e=>{
+  const b=e.target.closest('[data-mode-btn]');if(!b)return;
+  root.setAttribute('data-mode',b.dataset.modeBtn);
+  try{localStorage.setItem(MKEY,b.dataset.modeBtn)}catch(err){}
+  syncMode();
+});
+const modeObs=new MutationObserver(syncMode);
+modeObs.observe(root,{attributes:true,attributeFilter:['data-theme','data-mode']});
+if(mq&&mq.addEventListener)mq.addEventListener('change',syncMode);
+
+$('langSeg').addEventListener('click',e=>{
+  const b=e.target.closest('[data-lang]');if(!b||b.dataset.lang===L)return;
+  setLang(b.dataset.lang);location.hash=L;
+});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if((h==='cs'||h==='en')&&h!==L)setLang(h)});
+const form=$('f');
+form.addEventListener('input',()=>{mark('');update()});
+form.addEventListener('submit',e=>e.preventDefault());
+form.addEventListener('focusout',e=>{const el=e.target;if(NUM.includes(el.id)){const v=num(el.id);el.value=v?fmt(v):''}});
+form.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.for){$(b.dataset.for).value=fmt(Number(b.dataset.v));mark('');update()}
+  else if(b.dataset.p){load(P[b.dataset.p].v);mark(b.dataset.p)}
+  else if(b.id==='reset'){load({});mark('')}
+});
+
+const barObs=new IntersectionObserver(es=>{es.forEach(en=>$('bar').classList.toggle('on',!en.isIntersecting&&en.boundingClientRect.top<0))});
+barObs.observe($('main'));
+
+const start=d=>{
+  const h=location.hash.slice(1);
+  const lang=h==='cs'||h==='en'?h:(d&&d.lang)||pickLang();
+  let v=d&&d.v;
+  if(!v){try{v=JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(e){v=null}}
+  syncMode();
+  setLang(lang);
+  if(v){load(v);mark('')}else{load(P.A.v);mark('A')}
+};
+window.claude?.hot?.snapshot?.(()=>({v:read(),lang:L}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
