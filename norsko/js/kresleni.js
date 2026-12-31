@@ -15,6 +15,12 @@
   K.lt = (c, t) => K.mix(c, '#ffffff', t);
   K.al = (c, a) => { const [r, g, b] = hex(c); return `rgba(${r},${g},${b},${a})`; };
 
+  /* Safari umí zaoblené obdélníky až od verze 16, starším iPadům je dokreslíme obloučky. */
+  if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r = 0) {
+    const q = Array.isArray(r) ? r : [r], m = Math.max(0, Math.min(w, h) / 2), [a, b, c, d] = [0, 1, 2, 3].map(i => Math.min(q[i] ?? q[i - 2] ?? q[0], m));
+    this.moveTo(x + a, y); this.arcTo(x + w, y, x + w, y + h, b); this.arcTo(x + w, y + h, x, y + h, c); this.arcTo(x, y + h, x, y, d); this.arcTo(x, y, x + w, y, a); this.closePath();
+  };
+
   /* ---------- základní tvary ---------- */
   K.poly = (c, f, p) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.closePath(); c.fillStyle = f; c.fill(); };
   K.path = (c, f, d) => { let p = P2.get(d); if (!p) P2.set(d, p = new Path2D(d)); c.fillStyle = f; c.fill(p); };

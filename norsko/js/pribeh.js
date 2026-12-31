@@ -64,15 +64,15 @@
     const st = N.st, s = ui.sheet('nastaveni', 'Nastavení hry'), p = el('div', 'panel'); s.append(p);
     if (fresh) { const touch = matchMedia('(pointer: coarse)').matches; st.ctl = { thor: touch ? 'touch' : 'keys', sif: touch ? 'touch' : 'keys' }; }
     p.append(el('h2', '', 'Jak budete hrát?'), el('p', 'perex', 'Každý si vybere své ovládání. Jde to i napůl: jeden na klávesnici, druhý na obrazovce.'));
-    const two = el('div', 'dvojice'); let first;
+    const two = el('div', 'dvojice'), tip = el('p', 'mala', 'Hrajete na iPadu? V Nastavení, v části Multitasking a gesta, vypněte gesta čtyřmi a pěti prsty. Jinak vás hra ve dvou může přepnout do jiné aplikace.'); let first;
     for (const w of ['thor', 'sif']) {
       const c = el('div', 'hrac ' + w), cv = el('canvas', 'tvar'), seg = el('div', 'volic'), help = el('div', 'klavesy');
       ui.art(cv, (g, W, H) => { K.rect(g, w === 'thor' ? '#ba0c2f' : '#00205b', 0, 0, W, H); N.portrait(g, N.looks[w], W, H, 1, false); }, 132, 120);
-      const paint = () => { for (const b of seg.children) b.setAttribute('aria-pressed', String(b.dataset.v === st.ctl[w])); help.replaceChildren(...(st.ctl[w] === 'keys' ? KEYS[w].map(([k, t]) => { const q = el('span'); q.append(el('kbd', '', k), t); return q; }) : [el('span', '', w === 'thor' ? 'Ovladač vlevo dole: pohyb, skok a akce.' : 'Ovladač vpravo dole: pohyb, skok a akce.')])); };
+      const paint = () => { for (const b of seg.children) b.setAttribute('aria-pressed', String(b.dataset.v === st.ctl[w])); help.replaceChildren(...(st.ctl[w] === 'keys' ? KEYS[w].map(([k, t]) => { const q = el('span'); q.append(el('kbd', '', k), t); return q; }) : [el('span', '', w === 'thor' ? 'Ovladač vlevo dole: pohyb, skok a akce.' : 'Ovladač vpravo dole: pohyb, skok a akce.')])); tip.hidden = st.ctl.thor !== 'touch' || st.ctl.sif !== 'touch'; };
       for (const [v, t] of [['keys', 'Klávesnice'], ['touch', 'Dotyk']]) { const b = btn(t, '', () => { st.ctl[w] = v; paint(); }); b.dataset.v = v; seg.append(b); first = first || b; }
       const q = el('div', 'h-telo'); q.append(el('h3', '', w === 'thor' ? 'Thor' : 'Ms Thor'), el('p', 'mala', w === 'thor' ? 'bůh hromu, nese Stormbreaker' : 'bohyně Sif, nese Mjölnir'), seg, help); c.append(cv, q); paint(); two.append(c);
     }
-    p.append(two, el('h2', '', 'Jak náročné to má být?'));
+    p.append(two, tip, el('h2', '', 'Jak náročné to má být?'));
     const lv = el('div', 'urovne'); const mark = () => [...lv.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === st.diff)));
     LEVELS.forEach(([t, d], i) => { const b = el('button', 'uroven'); b.type = 'button'; b.append(el('b', '', t), el('span', '', d)); b.addEventListener('click', () => { st.diff = i; mark(); }); lv.append(b); }); mark(); p.append(lv);
     p.append(el('p', 'mala', 'Obojí jde kdykoli změnit v menu. ' + (N.store.works() ? 'Postup se ukládá sám v tomto prohlížeči.' : 'Tento prohlížeč ale neumožňuje ukládání. Než hru zavřete, opište si v menu kód pro přenos postupu.')));

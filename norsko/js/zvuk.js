@@ -15,8 +15,10 @@
     noise = A.createBuffer(1, A.sampleRate * 3, A.sampleRate); const d = noise.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { b = b * .97 + (R() * 2 - 1) * .09; d[i] = b * 2.6 + (R() * 2 - 1) * .12; }
     S.volume(); return true;
   }
-  S.volume = () => { if (!A) return; const s = N.st.snd, t = A.currentTime; mus.gain.setTargetAtTime(s.music, t, .08); fx.gain.setTargetAtTime(s.fx * .8, t, .05); };
-  S.unlock = () => { if (!A) { if (!boot()) return; S.mood(want); timer = setInterval(plan, 110); } if (A.state === 'suspended' && !document.hidden) A.resume().catch(() => 0); };
+  S.volume = () => { if (!A) { S.unlock(); return; } const s = N.st.snd, t = A.currentTime; mus.gain.setTargetAtTime(s.music, t, .08); fx.gain.setTargetAtTime(s.fx * .8, t, .05); };
+  S.unlock = () => { if (!A) { if (!(N.st.snd.music || N.st.snd.fx) || !boot()) return; S.mood(want); timer = setInterval(plan, 110); } if (A.state !== 'running' && !document.hidden) A.resume().catch(() => 0); };
+  /* Prohlížeč pustí zvuk až po zásahu hráče. iPad uzná zvednutí prstu nebo klepnutí, ne samotný dotyk. */
+  for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, S.unlock, { capture: true, passive: true });
   S.pause = h => { if (A) (h ? A.suspend() : A.resume()).catch(() => 0); };
 
   /* ---------- nástroje ---------- */
