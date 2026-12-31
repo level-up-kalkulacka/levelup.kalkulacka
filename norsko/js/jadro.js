@@ -23,11 +23,11 @@
   N.el = (tag, cls, text) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
-    if (text != null) e.textContent = text;
+    if (text != null) e.textContent = N.typo(text);
     return e;
   };
   /* Pevné mezery za jednopísmennými předložkami, v číslech a před jednotkami. */
-  N.typo = s => String(s).replace(/(^|[\s(„])([kosuvzaiKOSUVZAI]) /g, '$1$2\u00a0').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d) (?=(%|NOK|Kč|km|m|mld|mil|bil|let|°C|TWh|t)(?![\wá-ž]))/g, '$1\u00a0');
+  N.typo = s => String(s).replace(/(^|[\s(„])([kosuvzaiKOSUVZAI]) /g, '$1$2\u00a0').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d\.) (?=\d|ledna|února|března|dubna|května|června|července|srpna|září|října|listopadu|prosince)/g, '$1\u00a0').replace(/(\d) (?=(%|NOK|Kč|km|m|mld|mil|bil|let|°C|TWh|t)(?![\wá-ž]))/g, '$1\u00a0');
   N.src = o => Object.assign(N.sources, o);
   /* Texty hry jsou vlastní, přesto se do HTML dostanou jen přes tuto funkci (**tučně** a odstavce). */
   N.rich = s => N.typo(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]))
@@ -42,6 +42,7 @@
   N.store = {
     load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return Object.assign(fresh(), s); } catch (e) { /* bez úložiště se hraje dál */ } return null; },
     save() { try { localStorage.setItem(KEY, JSON.stringify(N.st)); return true; } catch (e) { return false; } },
+    works() { try { localStorage.setItem(KEY + '-test', '1'); localStorage.removeItem(KEY + '-test'); return true; } catch (e) { return false; } },
     reset() { const keep = { ctl: N.st.ctl, snd: N.st.snd, diff: N.st.diff }; N.st = Object.assign(fresh(), keep); },
     fresh
   };

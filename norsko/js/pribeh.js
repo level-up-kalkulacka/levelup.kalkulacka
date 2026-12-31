@@ -75,7 +75,7 @@
     p.append(two, el('h2', '', 'Jak náročné to má být?'));
     const lv = el('div', 'urovne'); const mark = () => [...lv.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === st.diff)));
     LEVELS.forEach(([t, d], i) => { const b = el('button', 'uroven'); b.type = 'button'; b.append(el('b', '', t), el('span', '', d)); b.addEventListener('click', () => { st.diff = i; mark(); }); lv.append(b); }); mark(); p.append(lv);
-    p.append(el('p', 'mala', 'Obojí jde kdykoli změnit v menu. Postup se ukládá sám v tomto prohlížeči.'));
+    p.append(el('p', 'mala', 'Obojí jde kdykoli změnit v menu. ' + (N.store.works() ? 'Postup se ukládá sám v tomto prohlížeči.' : 'Tento prohlížeč ale neumožňuje ukládání. Než hru zavřete, opište si v menu kód pro přenos postupu.')));
     const f = el('div', 'pata'); if (fresh) f.append(btn('Zpět', '', () => { off(); ui.drop(s); N.title(); }));
     const ok = btn(fresh ? 'Vyrazit' : 'Hotovo', 'hlavni', () => { off(); ui.drop(s); N.store.save(); N.resize(); if (fresh) { N.st.started = 1; N.store.save(); N.play('prolog'); } else if (back) back(); }); f.append(ok); p.append(f);
     const off = ui.nav(p, { first: fresh ? ok : first });
@@ -84,7 +84,7 @@
   /* ---------- přenos postupu ---------- */
   function transfer(back) {
     const s = ui.sheet('prenos', 'Přenos postupu'), p = el('div', 'panel'); s.append(p);
-    p.append(el('h2', '', 'Přenést postup na jiné zařízení'), el('p', '', 'Postup je uložený jen v tomto prohlížeči. Kód přenese dokončené kapitoly, pírka a obtížnost, například z iPadu na MacBook.'));
+    p.append(el('h2', '', 'Přenést postup na jiné zařízení'), el('p', '', (N.store.works() ? 'Postup je uložený jen v tomto prohlížeči.' : 'Tento prohlížeč postup neukládá, proto si kód opište.') + ' Kód přenese dokončené kapitoly, pírka a obtížnost, například z iPadu na MacBook.'));
     if (N.st.started) { const c = N.code.make(); const o = el('output', 'kod', c); p.append(el('p', 'mala', 'Váš kód:'), o); }
     const l = el('label', '', 'Kód z jiného zařízení'), i = el('input'); i.type = 'text'; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('autocapitalize', 'characters'); i.placeholder = 'například 1K-K-------.0000.1C.4F'; l.append(i); const msg = el('p', 'vysledek'); msg.setAttribute('aria-live', 'polite');
     const f = el('div', 'pata'), b0 = btn('Zpět', '', () => { off(); ui.drop(s); back(); }); f.append(b0, btn('Načíst kód', 'hlavni', () => { const r = N.code.read(i.value); if (!r) { msg.textContent = 'Tenhle kód nesedí. Zkontrolujte, jestli je opsaný celý i s tečkami.'; i.focus(); return; } r.ctl = N.st.ctl; r.snd = N.st.snd; N.st = r; N.store.save(); off(); ui.drop(s); N.map(); })); p.append(l, msg, f);
@@ -109,7 +109,7 @@
     function pick(c, go) {
       sel = c; const h = N.chapters[c], d = done[c]; for (const k in pins) pins[k].classList.toggle('vybrano', k === c);
       const b = btn(d ? 'Projít znovu' : 'Vydat se tam', 'hlavni velke', () => { off(); N.play(c, !!d); }); b.disabled = !open(c);
-      const head = el('div', 'm-hlava'); head.append(el('p', 'kde', `Muninnova paměť ${memory()} %`), el('div', 'pruh')); head.lastChild.append(el('i')); head.lastChild.firstChild.style.width = memory() + '%'; head.append(el('p', 'mala', `Dokončeno ${Object.keys(done).length} z ${N.order.length} kapitol, pírka ${got} z ${fe.length}`));
+      const head = el('div', 'm-hlava'); head.append(el('p', 'kde', `Muninnova paměť ${memory()} %`), el('div', 'pruh')); head.lastChild.append(el('i')); head.lastChild.firstChild.style.width = memory() + '%'; head.append(el('p', 'mala', `Dokončeno ${Object.keys(done).length} z ${N.order.length} kapitol, pírka ${got} z ${fe.length}`)); if (!N.store.works()) head.append(el('p', 'mala', 'Prohlížeč postup neukládá. Kód pro pokračování najdete v menu.'));
       const det = el('div', 'm-detail'); if (open(c)) { const o = N.postcard(c); o.setAttribute('aria-hidden', 'true'); det.append(o); } det.append(el('p', 'kde', h.where), el('h2', '', h.title), el('p', '', h.about)); if (d) det.append(el('p', 'mala', `Hotovo, paměť ${d.pct} %`)); else if (!open(c)) det.append(el('p', 'mala', c === 'finale' ? 'Otevře se, až projdete všech devět míst v Norsku.' : 'Nejdřív je potřeba dokončit prolog.')); else det.append(el('p', 'mala', `Asi ${h.min} minut` + (c === next && c !== 'prolog' ? '. Tady doporučujeme pokračovat.' : '.')));
       det.append(b); const li = el('div', 'm-seznam'); N.order.forEach(k => { const q = btn(N.chapters[k].title, k === c ? 'vybrano' : '', () => pick(k, true), done[k] ? 'ok' : null); if (!open(k)) q.classList.add('zamceno'); li.append(q); });
       const foot = el('div', 'm-pata'); foot.append(btn('Deník', '', () => journal(), 'den'), btn('Menu', '', () => menu(), 'menu')); side.replaceChildren(head, det, li, foot); if (go && !b.disabled) b.focus({ preventScroll: true });
@@ -134,18 +134,16 @@
     const a0 = Math.PI * (1.12 + .76 * Math.min(u, .4 + .02 * Math.sin(t))), R = H * 1.18 + 9; [['thor', -.05], ['sif', .02]].forEach(([k, d]) => { const x = w * .5 + Math.cos(a0 + d) * R, y = H * 1.52 + Math.sin(a0 + d) * R; g.save(); N.drawHero(g, { who: k, x, y, dir: 1, ph: u < 1 ? t * 9 : 0, sp: u < 1 ? 1 : 0, act: 0, air: false }, t, { ground: () => y }); g.restore(); });
   }
   N.bifrost = bifrost;
-  /* Cesta mezi scénami běží vždy jen jednou, i když oba hráči zmáčknou tlačítko naráz. */
-  let moving = false;
   async function enter(sid, at) {
-    if (moving) return; moving = true; let sc;
-    try { await ui.fade(() => { const ch = N.order.find(c => N.chapters[c].scenes.includes(sid)); clear(); N.st.cur = { ch, sc: sid }; N.st.at[ch] = sid; N.enter(sid, at); sc = N.scene; sc.busy = true; ui.sync(); }); } finally { moving = false; }
+    let sc; const ok = await ui.fade(() => { const ch = N.order.find(c => N.chapters[c].scenes.includes(sid)); clear(); N.st.cur = { ch, sc: sid }; N.st.at[ch] = sid; N.enter(sid, at); sc = N.scene; sc.busy = true; ui.sync(); });
+    if (!ok) return;
     const d = N.scenes[sid], f = 'in:' + sid, first = !N.st.flags[f];
     if (d.intro && first) { await ui.say(d.intro, d.npc); ui.closeDlg(); }
     if (d.tip && first) N.hint(d.tip(), 9000);
     N.st.flags[f] = 1; N.store.save(); if (N.stack.length === 0) N.releaseAll(); sc.busy = false;
   }
   N.go = enter;
-  N.follow = async it => { if (it.to) return enter(it.to, it.at); if (moving) return; moving = true; try { return await finish(); } finally { moving = false; } };
+  N.follow = async it => { if (ui.fading()) return; return it.to ? enter(it.to, it.at) : finish(); };
   async function finish() {
     const c = N.st.cur.ch, h = N.chapters[c], r = []; for (const s of h.scenes) for (const k in N.st.flags) if (k.startsWith('r:' + s + ':')) r.push(N.st.flags[k]);
     const pct = r.length ? Math.round(r.reduce((a, b) => a + b, 0) / r.length) : 100, old = N.st.done[c]; N.st.done[c] = { pct: Math.max(pct, old ? old.pct : 0) }; N.st.cur = null; delete N.st.at[c]; N.store.save();
@@ -161,7 +159,7 @@
   function journal(c0) {
     if (N.$('.denik')) return; const was = N.paused; N.paused = true; const s = ui.sheet('denik', 'Deník'), p = el('div', 'panel siroky'), nav = el('div', 'd-kapitoly'), body = el('div', 'd-obsah'); if (N.sfx) N.sfx.play('page');
     const chs = N.order.filter(c => N.entries(c).some(([id]) => N.st.den[id])), close = () => { off(); ui.drop(s); N.paused = was; }, head = el('div', 'd-hlava'), x = btn('Zavřít', '', close, 'ne'); s._close = close; head.append(el('h2', '', 'Deník'), x);
-    const show = c => { for (const b of nav.children) b.setAttribute('aria-pressed', String(b.dataset.c === c)); body.scrollTop = 0; body.replaceChildren();
+    const show = c => { for (const b of nav.children) { b.setAttribute('aria-pressed', String(b.dataset.c === c)); if (b.dataset.c === c) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } body.scrollTop = 0; body.replaceChildren();
       if (c === 'pirka') { const f = N.feathers().filter(k => N.st.peri[k]); body.append(el('h3', '', `Muninnova pírka (${f.length} z ${N.feathers().length})`)); if (!f.length) body.append(el('p', '', 'Zatím žádné. Pírka poletují ve scénách, některá výš, než dosáhnete ze země.')); for (const k of f) { const [a, b] = k.split(':'), it = N.scenes[a].items.find(i => i.id === b), q = el('article'); q.append(el('h4', '', it.title), el('p', '', it.text), ui.links(it.zdroje)); body.append(q); } return; }
       if (!c) { body.append(el('p', '', 'Deník je zatím prázdný. Zapisuje se sám, když si něco prohlédnete nebo se někoho zeptáte.')); return; }
       body.append(el('h3', '', N.chapters[c].title)); for (const [id, [t, d, z]] of N.entries(c)) if (N.st.den[id]) { const q = el('article'), dd = el('p'); dd.innerHTML = N.rich(d); q.append(el('h4', '', t), dd, ui.links(z)); body.append(q); } };
@@ -178,6 +176,7 @@
     const act = (t, fn) => p.append(btn(t, '', fn)); act('Deník', () => { close(); journal(); }); if (N.st.done.prolog && N.st.cur) act('Mapa Norska', () => { close(); N.map(); });
     act('Ovládání a obtížnost', () => { close(); N.paused = true; setup(false, () => { N.paused = was; ui.sync(); }); }); act('Přenést postup jinam', () => { close(); N.paused = true; transfer(() => { N.paused = was; ui.sync(); }); });
     for (const [k, t] of [['music', 'Hudba'], ['fx', 'Zvuky']]) { const r = el('div', 'radek'), g = el('div', 'volic'); r.append(el('span', '', t), g); [['Vypnout', 0], ['Tiše', .45], ['Naplno', 1]].forEach(([n, v]) => { const b = btn(n, '', () => { N.st.snd[k] = v; mark(); N.store.save(); if (N.sfx) N.sfx.volume(); }); b.dataset.v = v; g.append(b); }); const mark = () => { for (const b of g.children) b.setAttribute('aria-pressed', String(+b.dataset.v === N.st.snd[k])); }; mark(); p.append(r); }
+    if (matchMedia('(pointer: coarse)').matches) p.append(el('p', 'mala', 'Nic neslyšíte? Podívejte se, jestli iPad není v tichém režimu.'));
     if (document.fullscreenEnabled) act(document.fullscreenElement ? 'Zrušit celou obrazovku' : 'Na celou obrazovku', () => { close(); const q = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (q && q.catch) q.catch(() => N.hint('Prohlížeč celou obrazovku nepovolil.')); });
     act('Titulní obrazovka', () => { close(); N.title(); });
     s.append(p); const off = ui.nav(p, { first });
@@ -192,6 +191,7 @@
     const e = sc.items.find(i => i.t === 'exit'); N.hint(e ? `Huginn: „Hotovo. Dál se jde ${dir(e)}.“` : 'Huginn: „Tady už je hotovo.“', 4600);
   }
   N.hotkey = code => {
+    if (ui.fading()) return;
     const L = N.$('#vrstva').lastElementChild;
     if (L && L._close && (code === 'Escape' || (code === 'KeyJ' && L.classList.contains('denik')))) { L._close(); return; }
     if (N.$('.titul,.nastaveni,.prenos,.dotaz,.hra')) return;

@@ -327,7 +327,7 @@ S: Teď Muninn. Ať má k čemu ta data přivázat.` },
         ],
         after: `M: Déšť, inkoust, sníh. Drží to pohromadě.
 T: Dvě unie, jedna ústava a hromada ryb.
-S: A země, která si poprvé po pěti stoletích řídí všechno sama. Bude jí to vydržet pětatřicet let.` },
+S: A země, která si poprvé po pěti stoletích řídí všechno sama. Vydrží jí to pětatřicet let.` },
       { t: 'exit', id: 'dal', x: 2920, label: 'K Bifröstu' }
     ]
   };

@@ -229,7 +229,7 @@ S: Přečti si nejdřív tu značku.`,
 X: Daně, které se tu vyberou, musí zůstat na Svalbardu. Proto jsou nízké a neplatí se DPH.
 S: Takže Norsko drží klíče a ostatní mají právo přijít.
 T: Zní to jako naše rodinná chata.`, den: ['Svalbardská smlouva', 'Smlouva podepsaná 9. února 1920 platí od roku 1925. Norsku dává svrchovanost, občanům a firmám smluvních států rovná práva. Daně smějí krýt jen potřeby Svalbardu. Žije tu asi 2 500 lidí.', ['svalS', 'svalW', 'svalM']] },
-          { id: 'medvedi', q: 'Kolik je tu medvědů?', s: `X: Na souostroví asi 250 až 300. Mimo osadu musíte mít čím je odplašit a vyhnout se jim. Rušit je je zakázané.
+          { id: 'medvedi', q: 'Kolik je tu medvědů?', s: `X: Na souostroví asi 250 až 300. Mimo osadu musíte mít s sebou něco na odplašení a hlavně se jim vyhnout. Rušit medvědy je zakázané.
 X: Arktida se otepluje dvakrát až čtyřikrát rychleji než svět v průměru a mořský led mizí. Zdejší medvědi přesto od roku 2000 ztloustli, asi loví víc na pevnině.
 S: Takže dobrá zpráva?
 X: Zatím. To slovo zdůrazňují i vědci.`, den: ['Lední medvědi', 'Na Svalbardu žije asi 250 až 300 medvědů, v celé oblasti Barentsova moře kolem 2 650 (sčítání 2004). Podle studie z roku 2026 se jejich kondice od roku 2000 zlepšila, vědci ale varují před dalším úbytkem ledu.', ['medP', 'medE', 'medS']] }

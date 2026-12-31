@@ -36,7 +36,7 @@
   N.scenes.asgard = {
     w: 2620, title: 'Před Valhalou', start: 150, mood: 'asgard', floor: 'kamen',
     sky: [[0, '#0c2743'], [.38, '#1f5a70'], [.66, '#e0a657'], [1, '#f8e2ab']],
-    tip: () => N.st.ctl.thor === 'keys' || N.st.ctl.sif === 'keys' ? 'Thor chodí klávesami A a D, skáče W, akce je E. Ms Thor má šipky a Enter.' : 'Pohyb je na kolébce, vedle ní skok a akce. K věcem se značkou dojděte a stiskněte Akce.',
+    tip: () => { const c = N.st.ctl; return (c.thor === 'keys' ? 'Thor chodí klávesami A a D, skáče W, akce je E. ' : 'Thor má ovladač vlevo dole. ') + (c.sif === 'keys' ? 'Ms Thor má šipky a Enter. ' : 'Ms Thor má ovladač vpravo dole. ') + 'Akci použijte u věcí se značkou.'; },
     back(g, t) { K.stars(g, view().w, 260, 70, t, 9, view().top); K.circ(g, K.rg(g, view().w * .7, 300, 260, 'rgba(255,236,190,.6)', 'rgba(255,236,190,0)'), view().w * .7, 300, 260); K.circ(g, '#fff3d2', view().w * .7, 300, 58); },
     layers: [
       { p: .08, y0: 180, y1: 640, draw(g, R) { K.ridge(g, { L: R.L, y: 520, h: 250, seed: 4, col: '#2f6f7f', haze: '#d8b27a', y1: 640, step: 130 }); } },
@@ -66,7 +66,7 @@ T: Na tohle asi Stormbreaker nebude.
 X: Ne. Tohle silou nespravíš.`,
         ask: 'Ptejte se, dokud mám trpělivost.',
         topics: [
-          { id: 'havrani', q: 'Proč máš vlastně dva havrany?', s: `X: Huginn znamená Myšlenka, Muninn Paměť. Každý den obletí svět a večer mi do ucha řeknou, co viděli.
+          { id: 'havrani', q: 'Proč máš vlastně dva havrany?', s: `X: Huginn znamená Myšlenka, Muninn Paměť. Každé ráno obletí svět, k snídani jsou zpátky a pošeptají mi do ucha, co viděli.
 X: V básni Grímnismál to přiznávám docela otevřeně. Bojím se, že se jednou nevrátí Huginn, ale o Muninna se bojím ještě víc.
 S: Protože bez paměti je myšlenka k ničemu?
 X: Bez paměti máš pocit, že všechno vidíš poprvé. Znám pár takových vládců.`, den: ['Huginn a Muninn', 'Odinovi havrani se jmenují Myšlenka a Paměť. V básni Grímnismál (sloka 20) se Odin bojí o oba, o Muninna ale víc.', ['huginn', 'grimnismal']] },
@@ -90,7 +90,7 @@ X: Taky. Ale bude to hlučnější.`
       }),
       { t: 'info', id: 'kozli', x: 1392, title: 'Tanngrisnir a Tanngnjóstr', label: 'Kozlové', kicker: 'Ohrada za Valhalou', req: 1,
         text: 'Thorův vůz netáhnou koně, ale dva kozlové. Jejich jména znamenají přibližně Cenící zuby a Skřípající zuby.\n\nPodle Snorriho Eddy je Thor může večer uvařit a sníst. Stačí nechat kosti celé, položit je na kůže a ráno je posvětit kladivem. Kozlové pak zase vstanou. Jednou ale syn hostitele rozlomil stehenní kost kvůli morku a kozel od té doby kulhal. Thor si jako náhradu odvedl do služby chlapce Þjálfiho i jeho sestru Röskvu.',
-        den: ['Thorovi kozlové', 'Vůz boha hromu táhnou kozlové Tanngrisnir a Tanngnjóstr. Thor je umí sníst a kladivem znovu oživit, pokud zůstanou celé kosti.', ['kozliW', 'kozliP']],
+        den: ['Thorovi kozlové', 'Vůz boha hromu táhnou kozlové Tanngrisnir a Tanngnjóstr. Thor je může sníst a kladivem znovu oživit, pokud zůstanou celé kosti.', ['kozliW', 'kozliP']],
         after: `T: Nejlepší svačina na cesty. Každé ráno jako nová.
 S: Kozlové na to mají jiný názor.` },
       Object.assign({ t: 'npc', id: 'brokk', x: 1770, req: 1, face: -1, top: 150 }, brokk, {

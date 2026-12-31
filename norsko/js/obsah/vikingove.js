@@ -111,7 +111,7 @@ T: Jen se dívám.
 X: To říkají všichni. A pak sáhnou.`,
         topics: [
           { id: 'lod', q: 'V čem je ta loď tak dobrá?', s: `X: Prkna kladu přes sebe jako šupiny a spojuju je železnými nýty. Trup je lehký a na vlnách se ohne, místo aby praskl.
-X: Ponor má sotva metr. Vyjede s ní i na pláž a vyvesluje řekou hluboko do vnitrozemí.
+X: Ponor má sotva metr. Vyjedete s ní až na pláž a po řece se dostanete hluboko do vnitrozemí.
 S: A jak je rychlá?
 X: Obvykle pět až deset uzlů. S dobrým větrem i přes patnáct.
 T: To je skoro třicet kilometrů v hodině. Bez motoru, bez aplikace a s kozou na palubě.`, den: ['Čím vynikala vikinská loď', 'Trup z překládaných prken (klinkerová stavba) byl lehký a pružný, ponor měl kolem metru. Běžná rychlost byla 5 až 10 uzlů, ve špičce přes 15.', ['lodPBS', 'lodW']] },

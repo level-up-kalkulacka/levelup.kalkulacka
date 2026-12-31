@@ -110,8 +110,8 @@ H: Pak to aspoň jednou zazní správně.`,
         after: `M: Mám to. Celé. Dokonce i tu veverku.
 H: Odin čeká. Chce to slyšet od vás, ne od nás.` },
       { t: 'info', id: 'tipy', x: 1900, req: 1, again: 1, title: 'Kam se vypravit doopravdy', label: 'Huginnovy tipy', kicker: 'Huginnův seznam', top: 210,
-        text: '**Oslo kdykoli.** Střecha Opery, knihovna Deichman a Vigelandův park jsou zdarma. **17. května** kamkoli, kde mají školu a vlaječky. **Od května do října Preikestolen**, v zimě jen s průvodcem, stezka bývá zledovatělá.\n\n**V létě na sever.** V Tromsø slunce od druhé poloviny května do konce července nezapadne. Polární záři tam naopak hledejte od podzimu do března. **Vlakem z Bergenu do Osla**, jen tak kvůli výhledu. A **loď z Osebergu** počká, nové Muzeum doby vikinské má otevřít v roce 2028.',
-        den: ['Kam se vypravit doopravdy', 'Preikestolen má sezónu zhruba od května do října. V Tromsø nezapadá slunce od druhé poloviny května do konce července, polární záře bývá od podzimu do března. Jízda vlakem z Bergenu do Osla trvá asi sedm hodin. Muzeum doby vikinské má podle posledního plánu otevřít v roce 2028.', ['tipPr', 'tipPz', 'tipTr', 'nocV', 'cenR', 'liSlW', 'vikMuz', 'vikMuzD']],
+        text: '**Oslo kdykoli.** Střecha Opery, knihovna Deichman a Vigelandův park jsou zdarma. **17. května** kamkoli, kde mají školu a vlaječky. **Od května do října Preikestolen**, v zimě jen s průvodcem, stezka bývá zledovatělá.\n\n**V létě na sever.** V Tromsø slunce od 20. května do 22. července nezapadne. Polární záři tam naopak hledejte od podzimu do března. **Vlakem z Bergenu do Osla**, jen tak kvůli výhledu. A **loď z Osebergu** počká, nové Muzeum doby vikinské má otevřít v roce 2028.',
+        den: ['Kam se vypravit doopravdy', 'Preikestolen má sezónu zhruba od května do října. V Tromsø nezapadá slunce od 20. května do 22. července, polární záře bývá od podzimu do března. Jízda vlakem z Bergenu do Osla trvá asi sedm hodin. Muzeum doby vikinské má podle posledního plánu otevřít v roce 2028.', ['tipPr', 'tipPz', 'tipTr', 'nocV', 'cenR', 'liSlW', 'vikMuz', 'vikMuzD']],
         after: `T: Kolik z toho se dá stihnout za víkend?
 S: Norsko je dlouhé, Thore. Vezmi si volno.` },
       Object.assign({ t: 'npc', id: 'odin', x: 2180, need: ['zkouska'], req: 1, again: 1, face: -1 }, N.odin, { role: 'otec bohů, dnes výjimečně trpělivý',
@@ -122,7 +122,7 @@ X: Tak povídejte. Oko mám jedno, ale uši obě.`,
         topics: [
           { id: 'penize', q: 'Proč jsou tak bohatí', s: `X: Začínáte tím, na co se zeptá každý.
 S: Našli ropu. To je ale jen půlka odpovědi. Pravidla pro ni měli vyzkoušená od vodopádů: přírodní bohatství patří všem a stát u toho sedí.
-T: Firmám nechají něco přes pětinu zisku, zbytek odvedou na daních. Fond má 22 bilionů a utrácí se jen tolik, kolik má dlouhodobě vydělat.
+T: Firmám zůstane něco přes pětinu zisku, zbytek jde na daních státu. Fond má 22 bilionů a utrácí se jen tolik, kolik má dlouhodobě vydělat.
 S: A většinu bohatství stejně tvoří práce lidí.
 X: Dostali poklad a nerozházeli ho. To jsem u králů ještě neviděl.`, den: ['Proč je Norsko bohaté, ve čtyřech větách', 'Pravidla pro vodopády z let 1906 až 1917 se stala vzorem pro ropu. Zisk z těžby se daní 78 %. Peníze jdou do fondu a rozpočet z něj ročně použije zhruba tři procenta. Největší částí národního bohatství je ale práce lidí.', ['konW', 'prikS', 'danR', 'pravV', 'bohN']] },
           { id: 'domy', q: 'Proč tam mají tak hezké domy', s: `X: Z výšky vypadají, jako by je stavěl někdo, kdo nespěchá.
@@ -133,7 +133,7 @@ X: Krása jako povinnost. To se mi líbí. Valhala potřebuje nová okna.`, den:
           { id: 'vlada', q: 'Kdo tam poroučí', s: `X: Kdo tam vlastně poroučí?
 S: Nikdo tak docela. Vláda nemá v parlamentu většinu, takže se pořád domlouvá. Král zemi zastupuje, ale nerozhoduje.
 T: Do Evropské unie řekli dvakrát ne a stejně jsou na jejím trhu.
-S: Hádají se o daně, o vlky a o to, jestli má víc rozhodovat Oslo, nebo venkov. Ale zhruba tři ze čtyř si myslí, že ostatním lidem se dá věřit.
+S: Hádají se o daně, o vlky a o to, jestli má víc rozhodovat Oslo, nebo venkov. Ale víc než sedm z deseti si myslí, že většině lidí se dá věřit.
 X: Důvěra. Ta se v kovárně vyrobit nedá.
 T: Brokk by to aspoň zkusil.`, den: ['Jak se v Norsku vládne', 'Menšinová vláda hledá většinu případ od případu, Storting se nedá rozpustit a král má jen formální úlohu. Členství v EU odmítla dvě referenda, země je ale na jednotném trhu. Většina lidí věří ostatním i vládě, spory běží často mezi městem a venkovem.', ['sysS', 'sysP', 'euE', 'duv', 'vlciS']] },
           { id: 'bolest', q: 'Na co se nesmí zapomenout', s: `X: Paměť není jen na hezké dny.

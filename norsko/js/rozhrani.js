@@ -64,7 +64,7 @@
   /* ---------- krátké zprávy ---------- */
   let hintT = 0;
   N.hint = (text, ms) => {
-    const h = N.$('#zprava'); h.textContent = text; h.classList.add('on');
+    const h = N.$('#zprava'); h.textContent = N.typo(text); h.classList.add('on');
     clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove('on'), ms || Math.max(2600, text.length * 62));
   };
 
@@ -344,6 +344,13 @@
   document.addEventListener('contextmenu', e => { if (e.target.closest('#ovladace,#svet')) e.preventDefault(); });
 
   /* ---------- přechody ---------- */
-  ui.fade = async fn => { const z = N.$('#zaves'); z.classList.add('on'); await N.wait(N.reduced ? 60 : 380); await fn(); await N.wait(60); z.classList.remove('on'); await N.wait(N.reduced ? 40 : 260); };
+  /* Zatmění mezi scénami. Dokud se obraz nevymění, další se nespustí (vrátí false), i kdyby oba hráči zmáčkli tlačítko naráz. */
+  let fading = false, turn = 0;
+  ui.fading = () => fading;
+  ui.fade = async fn => {
+    if (fading) return false; fading = true; const z = N.$('#zaves'), n = ++turn; z.classList.add('on'); await N.wait(N.reduced ? 60 : 380);
+    try { await fn(); await N.wait(60); } finally { fading = false; if (n === turn) z.classList.remove('on'); }
+    await N.wait(N.reduced ? 40 : 260); return true;
+  };
   ui.busyMenu = () => !!layer.children.length || dlg.on;
 })();

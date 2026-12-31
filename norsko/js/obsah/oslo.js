@@ -109,7 +109,7 @@ S: Není. Jen by to stálo hodně mramoru.`,
           { id: 'pristav', q: 'Co tu bylo dřív?', s: `X: Kontejnery a dálnice. Město mělo fjord, ale skoro se k němu nedostalo.
 X: Opera otevřela v roce 2008, o dva roky později zmizela dálnice do tunelu pod vodou. Pak přibyl Barcode, dvanáct úzkých domů vedle sebe jako čárový kód.
 S: A lidem se to líbilo?
-X: Ani trochu. Petici proti nim podepsalo třicet tisíc lidí a v průzkumu bylo proti 71 procent Osla. Dnes se před nimi fotí.`, den: ['Z přístavu město', 'V Bjørvice stály kontejnery a vedla tudy dálnice E18, od roku 2010 je v podmořském tunelu. Proti dvanácti domům Barcode (2007 až 2016) se podepsalo přes 30 000 lidí. Dnes tu je kolem 5 000 bytů a 25 000 pracovních míst.', ['bjoW', 'fjoW', 'tunW', 'barW', 'barN']] },
+X: Ani trochu. Petici proti nim podepsalo třicet tisíc lidí a v průzkumu bylo proti 71 procent lidí z Osla. Dnes se před nimi fotí.`, den: ['Z přístavu město', 'V Bjørvice stály kontejnery a vedla tudy dálnice E18, od roku 2010 je v podmořském tunelu. Proti dvanácti domům Barcode (2007 až 2016) se podepsalo přes 30 000 lidí. Dnes tu je kolem 5 000 bytů a 25 000 pracovních míst.', ['bjoW', 'fjoW', 'tunW', 'barW', 'barN']] },
           { id: 'proc', q: 'Proč má Norsko tolik dobré architektury?', s: `X: Protože ji někdo objedná. Stát i obce hodně stavějí a stát má od roku 2009 napsáno, že má jít příkladem.
 X: Důležité stavby se navíc soutěží. A dostanou se k nim i mladí: na osmnácti turistických silnicích stavělo vyhlídky a odpočívadla přes šedesát architektů. I záchody.
 T: Záchody?
@@ -125,12 +125,12 @@ X: Kéž by to takhle stálo ve všech zákonech.`, den: ['Ekonomika nového ná
         ],
         outro: `X: Dole je knihovna. Vezměte si něco na čtení, ale jedno patro vám nepůjčí nic až do roku 2114.` }),
       { t: 'info', id: 'deichman', x: 2060, again: 1, title: 'Knihovna, která čeká na rok 2114', label: 'Knihovna Deichman', kicker: 'Veřejná knihovna', req: 1, top: 200, art: (g, w, h) => { g.fillStyle = K.vg(g, 0, h, '#c98f58', '#8a5a32'); g.fillRect(0, 0, w, h); const r = N.rng(21); for (let i = 0; i < 9; i++) { K.path(g, i % 2 ? '#b57c48' : '#d39d66', `M${i * 80 - 20} 0C${i * 80 + 20} 70 ${i * 80 - 40} 150 ${i * 80 + 10} ${h}H${i * 80 + 60}C${i * 80 + 20} 150 ${i * 80 + 80} 70 ${i * 80 + 30} 0Z`); } for (let i = 0; i < 100; i++) { const a = i % 25, b = Math.floor(i / 25), x = 46 + a * 22, y = 34 + b * 42, on = i < 12; K.rr(g, on ? '#fff0c4' : 'rgba(60,34,14,.34)', x, y, 15, 28, 3); if (on) K.circ(g, K.rg(g, x + 7, y + 14, 24, 'rgba(255,236,180,.5)', 'rgba(255,236,180,0)'), x + 7, y + 14, 24); } },
-        text: 'Deichman otevřela v roce 2020 a hned další rok ji knihovníci vyhlásili **nejlepší novou veřejnou knihovnou světa**. Kromě knih má nahrávací studia, malé kino a 3D tiskárny. Vstup je zdarma.\n\nNahoře je Tichá místnost **Knihovny budoucnosti**. Od roku 2014 do ní každý rok přibude jeden rukopis, který nikdo nesmí číst. První byla Margaret Atwoodová. Všech sto vyjde najednou v roce **2114** a papír na ně zatím roste: tisíc smrků v lese nad Oslem.',
+        text: 'Deichman otevřela v roce 2020 a hned další rok ji knihovníci vyhlásili **nejlepší novou veřejnou knihovnou světa**. Kromě knih má nahrávací studia, malé kino a 3D tiskárny. Vstup je zdarma.\n\nNahoře je Tichá místnost **Knihovny budoucnosti**. Od roku 2014 do sbírky každý rok přibude jeden rukopis, který nikdo nesmí číst. První byla Margaret Atwoodová. Všech sto vyjde najednou v roce **2114** a papír na ně zatím roste: tisíc smrků v lese nad Oslem.',
         den: ['Deichman a Knihovna budoucnosti', 'Knihovna v Bjørvice otevřela v červnu 2020 a v roce 2021 získala titul nejlepší nové veřejné knihovny světa. V Tiché místnosti se schraňuje sto rukopisů, které vyjdou v roce 2114 na papíře z tisíce smrků z Nordmarky.', ['deiI', 'deiD', 'futW', 'futV']],
         after: `T: Knížka, na kterou se čeká sto let.
 S: My si počkáme.` },
       { t: 'pero', id: 'munch', x: 2500, y: 326, title: 'Obraz na směny', text: 'Muzeum MUNCH má třináct pater a tři verze Výkřiku: malbu, kresbu a grafiku. Vidět je vždycky jen jedna, ostatní dvě zatím odpočívají ve tmě. Papír a lepenka totiž světlo moc nesnášejí.', zdroje: ['munM', 'munB', 'munP'] },
-      { t: 'pero', id: 'sauna', x: 2790, y: 326, title: 'Místo kontejneru sauna', text: 'V bývalém přístavu dnes kotví plovoucí sauny. Hodina a půl vychází zhruba na 260 korun a skáče se rovnou do fjordu. I v lednu.', zdroje: ['sauD', 'sauT'] },
+      { t: 'pero', id: 'sauna', x: 2790, y: 326, title: 'Místo kontejneru sauna', text: 'V bývalém přístavu dnes kotví plovoucí sauny. Hodina a půl vychází zhruba na 260 norských korun a skáče se rovnou do fjordu. I v lednu.', zdroje: ['sauD', 'sauT'] },
       { t: 'exit', id: 'dal', x: 2900, to: 'radnice', label: 'Po nábřeží k radnici' }
     ]
   };
@@ -184,7 +184,7 @@ X: Město je rozdělené. Na západě je dražší, bohatší a žije se tam dé
           { n: 'Burger ve stoje', c: 78, h: .5, g: ['jídlo'] }, { n: 'Cappuccino s výhledem', c: 58, h: .5, g: ['jídlo'] }, { n: 'Večeře a jedno pivo', c: 355, h: 2, g: ['jídlo'] }] },
         den: ['Den v Oslu', 'Zdarma je střecha Opery, knihovna Deichman i Vigelandův park. Orientační ceny z prosince 2026: jízdenka 46 NOK (platí i na trajekty na ostrovy), MUNCH a Národní muzeum kolem 220, plovoucí sauna 260, jídlo v levné restauraci asi 235, pivo 120 NOK.', ['cenR', 'pivo', 'munM', 'sauD']],
         after: `T: Nejlepší věci v nejdražším městě jsou zdarma.
-S: Ty si pamatuješ jen Vigelanda, protože je tam sokl.` },
+S: Pivo ne.` },
       { t: 'exit', id: 'dal', x: 2610, to: 'vigeland', label: 'Tramvají do Vigelandova parku' }
     ]
   };
