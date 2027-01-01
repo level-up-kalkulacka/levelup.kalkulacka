@@ -86,7 +86,7 @@ S: Než půjdeme do parlamentu, zastavíme se tu.`,
       Object.assign({ t: 'npc', id: 'hanne', x: 560, req: 1, again: 1, face: 1 }, hanne, {
         intro: `X: Dobrý den. Tohle je národní památník obětem 22. července.`,
         topics: [
-          { id: 'co', q: 'Co se tu stalo?', s: `X: V pátek 22. července 2011 ve 15.25 tady před úřadem vlády vybuchla dodávka s náloží. Zemřelo osm lidí.
+          { id: 'co', q: 'Co se tu stalo?', s: `X: V pátek 22. července 2011 v 15.25 tady před úřadem vlády vybuchla dodávka s náloží. Zemřelo osm lidí.
 X: Útočník, norský pravicový extremista, pak odjel na ostrov Utøya, kde měla letní tábor mládež Strany práce. Vydával se za policistu. Zastřelil tam 69 lidí. Třiceti třem nebylo ani osmnáct.
 X: Jméno útočníka tu neuvádíme. Jména obětí ano, všech sedmdesáti sedmi.`, den: ['22. červenec 2011', 'Pravicový extremista zabil bombou ve vládní čtvrti v Oslu 8 lidí a na táboře mládežnické organizace Strany práce na ostrově Utøya dalších 69. Třiceti třem z nich ještě nebylo osmnáct, dvěma nejmladším bylo čtrnáct.', ['cerL', 'cerR', 'cerB']] },
           { id: 'odpoved', q: 'Jak na to Norsko odpovědělo?', s: `X: Premiér Jens Stoltenberg mluvil dva dny nato v katedrále. Řekl, že odpovědí je víc demokracie, víc otevřenosti a víc lidskosti. A že to neznamená být naivní.

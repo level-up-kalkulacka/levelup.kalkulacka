@@ -2,14 +2,14 @@
 'use strict';
 (function () {
   const N = window.N, S = N.sfx = {};
-  let A = null, out, mus, trim, fx, rev, noise, amb = null, timer = 0, cur = null, want = 'titul', bar = 0, nextT = 0;
+  let A = null, out, mus, trim, low, fx, rev, noise, amb = null, timer = 0, cur = null, want = 'titul', bar = 0, nextT = 0;
   const f = m => 440 * Math.pow(2, (m - 69) / 12), R = Math.random;
 
   function boot() {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
     A = new C(); out = A.createDynamicsCompressor(); out.threshold.value = -16; out.ratio.value = 3.4;
     const lim = A.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .12; out.connect(lim); lim.connect(A.destination);
-    mus = A.createGain(); trim = A.createGain(); fx = A.createGain(); mus.connect(trim); trim.connect(out); fx.connect(out);
+    mus = A.createGain(); trim = A.createGain(); low = A.createGain(); fx = A.createGain(); mus.connect(trim); trim.connect(low); low.connect(out); fx.connect(out);
     const n = Math.floor(A.sampleRate * 2.8), ir = A.createBuffer(2, n, A.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (R() * 2 - 1) * Math.pow(1 - i / n, 2.7); }
     rev = A.createConvolver(); rev.buffer = ir; const rg = A.createGain(); rg.gain.value = .3; rev.connect(rg); rg.connect(mus);
     noise = A.createBuffer(1, A.sampleRate * 3, A.sampleRate); const d = noise.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { b = b * .97 + (R() * 2 - 1) * .09; d[i] = b * 2.6 + (R() * 2 - 1) * .12; }
@@ -75,6 +75,8 @@
     g.gain.value = .0001; g.gain.setTargetAtTime(v, A.currentTime, 1.2); s.start(); l.start(); amb = { s, l, g };
   }
   S.mood = k => { want = k; if (!A) return; const m = M[k] || M.titul; if (cur === m) return; cur = m; bar = 0; nextT = A.currentTime + .5; trim.gain.setTargetAtTime(m.v, A.currentTime, .2); ambience(m.amb && m.amb[0], m.amb && m.amb[1]); };
+  /* Když hra předčítá, hudba ustoupí do pozadí. */
+  S.duck = on => { if (A) low.gain.setTargetAtTime(on ? .22 : 1, A.currentTime, on ? .12 : .5); };
   S.hush = on => { if (A) mus.gain.setTargetAtTime(on ? 0 : N.st.snd.music, A.currentTime, .2); };
 
   /* ---------- zvuky ---------- */

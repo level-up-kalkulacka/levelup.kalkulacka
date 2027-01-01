@@ -13,7 +13,13 @@
     pero: svg('M20 4C11 4 6 9 6 16l-3 5M6 16c6 1 12-3 14-12M9 13l5-4M10 16l6-4'),
     ok: svg('M5 13l4 4L19 7'),
     ne: svg('M6 6l12 12M18 6L6 18'),
-    vlevo: svg('M15 5l-7 7 7 7'), vpravo: svg('M9 5l7 7-7 7'), nahoru: svg('M5 15l7-7 7 7')
+    vlevo: svg('M15 5l-7 7 7 7'), vpravo: svg('M9 5l7 7-7 7'), nahoru: svg('M5 15l7-7 7 7'),
+    hlas: svg('M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10'),
+    stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></svg>',
+    texty: svg('M4 5h16v11H10l-4 4v-4H4zM8 9h8M8 12.5h5'),
+    mista: svg('M12 21c4.5-5 7-8.2 7-11.2a7 7 0 0 0-14 0C5 12.8 7.5 16 12 21zM12 12.3a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'),
+    zpet: svg('M9 6l-5 5 5 5M4 11h10a6 6 0 0 1 6 6v1'),
+    mapa: svg('M9 4L3 7v13l6-3 6 3 6-3V4l-6 3zM9 4v13M15 7v13')
   };
   const btn = ui.btn = (text, cls, fn, icon) => {
     const b = el('button', 'btn' + (cls ? ' ' + cls : '')); b.type = 'button';
@@ -22,12 +28,17 @@
     if (fn) b.addEventListener('click', fn);
     return b;
   };
-  ui.sheet = (cls, label) => { const s = el('section', 'sheet ' + cls); s.setAttribute('role', 'dialog'); s.setAttribute('aria-label', label); layer.append(s); sync(); return s; };
-  ui.drop = s => { s.remove(); sync(); };
+  ui.sheet = (cls, label) => { const s = el('section', 'sheet ' + cls); s.setAttribute('role', 'dialog'); s.setAttribute('aria-label', label); layer.append(s); ui.fresh(); sync(); return s; };
+  ui.drop = s => { s.remove(); ui.fresh(); sync(); };
+  /* Obsah se právě vyměnil. Klepnutí, které druhý hráč mířil ještě na ten předchozí, se nepočítá. */
+  let swapped = 0; ui.fresh = () => { swapped = performance.now(); };
+  for (const e of [layer, N.$('#dialog')]) e.addEventListener('click', v => { if (v.isTrusted && performance.now() - swapped < 350 && !v.target.closest('a,.cte')) { v.stopPropagation(); v.preventDefault(); } }, true);
+  /* Zvýrazní odstavec, který se právě předčítá. */
+  ui.mark = (ps, k) => ps.forEach((p, i) => { p.classList.toggle('ctu', i === k); if (i === k && p.scrollIntoView) p.scrollIntoView({ block: 'nearest', behavior: N.reduced ? 'auto' : 'smooth' }); });
   const sync = ui.sync = () => {
     const on = !!layer.children.length || dlg.on;
     document.body.classList.toggle('covered', on); if (on) N.$('#zprava').classList.remove('on');
-    pads();
+    pads(); if (N.voice) N.voice.check();
   };
   /* Nejbližší prvek daným směrem, podle skutečného rozložení na obrazovce. */
   const toward = ui.toward = (from, all, dx, dy) => {
@@ -53,8 +64,8 @@
       if (b === 'act') { if (rep) return; if (c && c.click) c.click(); else go(o.first || list()[0]); return; }
       if (!c) { go(o.first || list()[0]); return; }
       const e = toward(c, list(), b === 'left' ? -1 : b === 'right' ? 1 : 0, b === 'up' ? -1 : b === 'down' ? 1 : 0);
-      if (e) go(e); else if (b === 'down') root.scrollBy({ top: 90 }); else if (b === 'up') root.scrollBy({ top: -90 });
-    });
+      if (e) go(e); else if (o.edge && !rep && o.edge(b)) return; else if (b === 'down') root.scrollBy({ top: 90 }); else if (b === 'up') root.scrollBy({ top: -90 });
+    }, o.guard);
     if (o.first && !coarse()) o.first.focus({ preventScroll: true });
     return off;
   };
@@ -62,11 +73,12 @@
   addEventListener('keyup', e => { if (e.code === 'Space' && document.activeElement && document.activeElement.tagName === 'BUTTON') e.preventDefault(); });
 
   /* ---------- krátké zprávy ---------- */
-  let hintT = 0;
-  N.hint = (text, ms) => {
-    const h = N.$('#zprava'); h.textContent = N.typo(text); h.classList.add('on');
+  let hintT = 0, hintK = null;
+  N.hint = (text, ms, key) => {
+    const h = N.$('#zprava'); h.textContent = N.typo(text); h.classList.add('on'); hintK = key || null;
     clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove('on'), ms || Math.max(2600, text.length * 62));
   };
+  N.hintOff = key => { if (hintK === key) { hintK = null; N.$('#zprava').classList.remove('on'); } };
 
   /* ---------- horní lišta ---------- */
   N.hud = () => {
@@ -78,12 +90,16 @@
     box.replaceChildren(...req.map(i => el('i', i.done ? 'on' : '')));
     box.title = `Objeveno ${done} z ${req.length}`; box.setAttribute('aria-label', box.title);
     const fe = sc.items.filter(i => i.t === 'pero');
+    const z = N.$('#b-zpet'); z.hidden = !N.st.zpet; z.lastElementChild.textContent = N.backLabel(); document.body.classList.toggle('navsteva', !z.hidden);
     N.$('#l-pera').hidden = !fe.length; N.$('#l-pera b').textContent = `${fe.filter(i => i.done).length}/${fe.length}`;
   };
 
   /* ---------- dialog ---------- */
-  const dlg = { on: false };
-  const D = N.$('#dialog'), dc = N.$('#d-tvar'), dg = dc.getContext('2d');
+  const dlg = { on: false, past: [], log: null, read: null, back: null };
+  /* past: všechno, co v tomhle setkání zaznělo; log: oddíl v historii; read a back: co dělají tlačítka nahoře. */
+  let topic = null; /* k čemu rozhovor patří, pro nadpis v historii */
+  const big = t => t ? t[0].toUpperCase() + t.slice(1) : t;
+  const D = N.$('#dialog'), tl = N.$('#d-nastroje'), dc = N.$('#d-tvar'), dg = dc.getContext('2d');
   const PEOPLE = { T: { id: 'thor', name: 'Thor', bg: '#ba0c2f' }, S: { id: 'sif', name: 'Ms Thor', bg: '#00205b' }, H: { id: 'huginn', name: 'Huginn', role: 'Odinův havran, Myšlenka', bg: '#c9d6df', look: { animal: 'raven', ps: 1.05 } }, M: { id: 'muninn', name: 'Muninn', role: 'Odinův havran, Paměť', bg: '#dfe6d2', look: { animal: 'raven', ps: 1.05 } } };
   N.script = txt => txt.trim().split('\n').map(l => l.trim()).filter(Boolean).map(l => {
     const m = l.match(/^([TSXHM*]):\s*(.+)$/); if (!m) throw new Error('Řádek bez mluvčího: ' + l);
@@ -101,33 +117,51 @@
     dg.fillStyle = 'rgba(255,255,255,.10)'; dg.beginPath(); dg.moveTo(0, 0); dg.lineTo(w * .62, 0); dg.lineTo(w * .2, h); dg.lineTo(0, h); dg.fill();
     const ph = Math.min(h, w * 1.1); dg.save(); dg.translate(0, h - ph); N.portrait(dg, p.look, w, ph, t, !!N.talking); dg.restore();
   }
-  function openDlg() { if (dlg.on) return; dlg.on = true; D.hidden = false; if (N.scene) N.scene.cam.ty = view.h * .2 + 20; sync(); face(); }
+  function openDlg() {
+    if (dlg.on) return; dlg.on = true; dlg.past = []; dlg.log = dlg.read = dlg.back = null;
+    if (!tl.childElementCount) tl.append(btn('Zpět k textu', 'maly', () => dlg.back && dlg.back(), 'zpet'), N.voice.btn(() => dlg.read && dlg.read(), 'maly'), btn('Co zaznělo', 'maly', () => N.hotkey('KeyT'), 'texty'));
+    D.hidden = false; if (N.scene) N.scene.cam.ty = view.h * .2 + 20; sync(); face();
+  }
   ui.closeDlg = () => { if (!dlg.on) return; dlg.on = false; D.hidden = true; N.talking = null; if (N.scene) N.scene.cam.ty = null; sync(); };
+  const tools = () => { tl.children[0].hidden = !dlg.back; tl.children[1].hidden = !dlg.read; N.voice.check(); };
   function paint(p, text) {
     dlg.p = p; D.classList.toggle('plain', !p); dc.hidden = !p;
     N.$('#d-kdo').textContent = p ? p.name : ''; N.$('#d-role').textContent = p && p.role ? p.role : '';
     const s = N.$('#d-text'); s.innerHTML = N.rich(text); s.hidden = !text; D.scrollTop = 0; N.$('#d-telo').scrollTop = 0;
-    dlg.until = performance.now() / 1000 + Math.min(3.2, text.length * .03);
+    dlg.until = performance.now() / 1000 + Math.min(3.2, text.length * .03); ui.fresh();
   }
-  /* Přehraje rozhovor řádek po řádku, dá se vracet. */
-  ui.say = (script, npc) => new Promise(res => {
-    const L = typeof script === 'string' ? N.script(script) : script; let i = 0;
-    openDlg(); const opt = N.$('#d-volby'), foot = N.$('#d-pata'), cnt = N.$('#d-kolik'), back = N.$('#d-zpet'), next = N.$('#d-dal');
+  /* Zapíše řádek do historie. Oddíl vznikne, až když je co zapsat. */
+  const jot = (name, text, npc) => { if (!dlg.log) { const t = big(topic) || (npc && npc.name), sc = N.scene; dlg.log = N.log.open('rozhovor', t || (sc ? sc.def.title : ''), t ? undefined : sc ? N.chapters[N.chapterOf(sc.id)].title : ''); } N.log.line(dlg.log, name, text); };
+  /* Přehraje rozhovor řádek po řádku. Zpátky se jde i přes jeho začátek, až k prvnímu slovu celého setkání. */
+  ui.say = (script, npc, from) => new Promise(res => {
+    const L = (typeof script === 'string' ? N.script(script) : script).map(l => ({ p: who(l.who, npc), text: l.text }));
+    openDlg(); const all = dlg.past, base = all.length, end = base + L.length, opt = N.$('#d-volby'), foot = N.$('#d-pata'), cnt = N.$('#d-kolik'), back = N.$('#d-zpet'), next = N.$('#d-dal'), read = tl.children[1];
+    all.push(...L); let i = from ?? base, top = base - 1, at = 0, by = null;
     opt.replaceChildren(); foot.hidden = false;
-    const show = () => { paint(who(L[i].who, npc), L[i].text); cnt.textContent = L.length > 1 ? `${i + 1} z ${L.length}` : ''; back.disabled = i === 0; if (N.sfx) N.sfx.play('page'); };
-    const fwd = () => { if (i < L.length - 1) { i++; show(); } else { off(); back.onclick = next.onclick = D.onclick = null; res(); } };
-    const bwd = () => { if (i) { i--; show(); } };
-    const off = N.capture((w, b, rep) => { if (rep) return; if (b === 'act' || b === 'right') fwd(); else if (b === 'left') bwd(); });
-    back.onclick = e => { e.stopPropagation(); bwd(); }; next.onclick = e => { e.stopPropagation(); fwd(); };
+    const show = () => { const l = all[i]; if (i > top) { top = i; jot(l.p ? l.p.name : '', l.text, npc); } paint(l.p, l.text); cnt.textContent = i < base ? 'Dřívější text' : L.length > 1 ? `${i - base + 1} z ${L.length}` : ''; back.disabled = !i && N.log.list.length < 2; };
+    const turn = k => { i = k; show(); if (N.sfx) N.sfx.play('page'); N.voice.again(read); };
+    const fwd = () => { if (i < end - 1) turn(i + 1); else { if (N.voice.on(read)) N.voice.stop(); off(); dlg.read = back.onclick = next.onclick = D.onclick = null; res(); } };
+    const bwd = () => { if (i) turn(i - 1); };
+    /* Když jeden hráč otočí list, druhý ho hned vzápětí omylem neotočí znovu. */
+    const off = N.capture((w, b, rep) => {
+      if (rep) return; const t = performance.now(), other = by && w !== by && w !== 'any' && by !== 'any';
+      if (b === 'left') { at = t; by = w; bwd(); } else if ((b === 'act' || b === 'right') && t - at > (other ? 900 : 260)) { at = t; by = w; fwd(); }
+    }, 450);
+    back.onclick = e => { e.stopPropagation(); if (i) bwd(); else N.history(); }; next.onclick = e => { e.stopPropagation(); fwd(); };
     D.onclick = e => { if (!e.target.closest('a,button') && !String(getSelection())) fwd(); };
-    show();
+    dlg.back = null; dlg.read = () => { const k0 = i; return { items: all.slice(k0, end).map(l => l.text), line: k => { if (k0 + k !== i) { i = k0 + k; show(); } } }; };
+    show(); tools(); if (N.sfx) N.sfx.play('page');
   });
-  /* Nabídka témat nebo odpovědí v dialogu. Vrací pořadí vybrané možnosti. */
+  /* Nabídka témat nebo odpovědí v dialogu. Vrací pořadí vybrané možnosti. Doleva nebo tlačítkem se dá vrátit k tomu, co právě zaznělo. */
   ui.ask = (p, text, options) => new Promise(res => {
-    openDlg(); paint(p, text); N.$('#d-pata').hidden = true; D.onclick = null;
-    const box = N.$('#d-volby'), bs = options.map((o, i) => { const b = btn(o.text, 'volba' + (o.done ? ' hotovo' : '') + (o.quiet ? ' ticha' : ''), () => { off(); box.replaceChildren(); res(i); }, o.done ? 'ok' : null); return b; });
-    box.replaceChildren(...bs);
-    const off = ui.nav(D, { first: bs[Math.max(0, options.findIndex(o => !o.done))] });
+    openDlg(); const box = N.$('#d-volby'); let off;
+    const draw = () => {
+      paint(p, text); N.$('#d-pata').hidden = true; D.onclick = dlg.read = null;
+      const bs = options.map((o, i) => btn(o.text, 'volba' + (o.done ? ' hotovo' : '') + (o.quiet ? ' ticha' : ''), () => { off(); box.replaceChildren(); dlg.back = null; if (!o.quiet) jot('?', o.text, p); res(i); }, o.done ? 'ok' : null));
+      dlg.back = dlg.past.length ? () => { off(); box.replaceChildren(); ui.say([], null, dlg.past.length - 1).then(draw); } : null;
+      box.replaceChildren(...bs); off = ui.nav(D, { guard: 450, first: bs[Math.max(0, options.findIndex(o => !o.done))], edge: b => { if (b === 'left' && dlg.back) { dlg.back(); return true; } return false; } }); tools();
+    };
+    draw();
   });
 
   /* ---------- karta s výkladem ---------- */
@@ -137,11 +171,11 @@
     const s = ui.sheet('karta' + (o.cls ? ' ' + o.cls : ''), o.title), box = el('div', 'panel');
     if (o.art) { const c = el('canvas', 'obraz'); box.append(c); ui.art(c, o.art, 640, 220); }
     const b = el('div', 'text'); if (o.kicker) b.append(el('p', 'kde', o.kicker)); b.append(el('h2', '', o.title));
-    for (const t of String(o.text).split('\n\n')) { const p = el('p'); p.innerHTML = N.rich(t); b.append(p); }
+    const paras = String(o.text).split('\n\n'), ps = paras.map(t => { const p = el('p'); p.innerHTML = N.rich(t); b.append(p); return p; }); N.log.add(o.cls === 'pirko' ? 'pirko' : 'karta', o.title, paras);
     if (o.node) b.append(o.node);
     if (o.sources) b.append(ui.links(o.sources));
-    const f = el('div', 'pata'), ok = btn(o.ok || 'Dál', 'hlavni', () => { off(); ui.drop(s); res(); }); f.append(ok); box.append(b, f); s.append(box);
-    const off = ui.nav(b, { key: (w, k, rep) => { if (k === 'act') { if (!rep) ok.click(); return true; } b.scrollBy({ top: k === 'down' ? 70 : k === 'up' ? -70 : 0 }); return true; } });
+    const f = el('div', 'pata'), ok = btn(o.ok || 'Dál', 'hlavni', () => { off(); ui.drop(s); res(); }); f.append(N.voice.btn(() => ({ items: [o.title, ...paras], line: k => ui.mark(ps, k - 1), end: () => ui.mark(ps, -1) }), ''), ok); box.append(b, f); s.append(box);
+    const off = ui.nav(b, { guard: 600, key: (w, k, rep) => { if (k === 'act') { if (!rep) ok.click(); return true; } b.scrollBy({ top: k === 'down' ? 70 : k === 'up' ? -70 : 0 }); return true; } });
     ok.focus({ preventScroll: true });
   });
 
@@ -157,17 +191,20 @@
   };
 
   /* ---------- co se stane u jednotlivých věcí ---------- */
-  const said = {};
+  /* Potkali už jste tuhle osobu? Pozná to i hra rozehraná dřív, než se setkání začala zapisovat. */
+  N.met = (sid, it) => { const f = N.st.flags, k = sid + ':' + it.id; return !(it.odletel && it.odletel()) && !!(f['m:' + k] || f[k] || N.past(N.chapterOf(sid)) || (it.topics || []).some(q => f['q:' + k + ':' + q.id])); };
   async function npc(sc, it) {
-    const p = Object.assign({ id: it.id }, it), first = !it.met;
-    if (first && it.intro) await ui.say(it.intro, p);
-    it.met = 1;
-    const T = it.topics || [];
+    const p = Object.assign({ id: it.id }, it), T = it.topics || [], known = N.met(sc.id, it), f = N.st.flags;
+    if (it.intro && (!T.length || !known)) await ui.say(it.intro, p);
+    f['m:' + sc.id + ':' + it.id] = 1;
     while (T.length) {
-      const f = N.st.flags, key = q => 'q:' + sc.id + ':' + it.id + ':' + q.id, left = T.filter(q => !f[key(q)]);
+      const key = q => 'q:' + sc.id + ':' + it.id + ':' + q.id, had = q => !!f[key(q)] || sc.past, left = T.filter(q => !had(q));
       if (!left.length && !it.done) { if (it.outro) await ui.say(it.outro, p); sc.finish(it); break; }
-      const i = await ui.ask(p, left.length ? (left.length === T.length ? (it.ask || 'Na co se chcete zeptat?') : 'Co vás ještě zajímá?') : 'Chcete si něco zopakovat?', [...T.map(q => ({ text: q.q, done: !!f[key(q)] })), { text: left.length ? 'Vrátíme se později' : 'Rozloučit se', quiet: 1 }]);
-      if (i >= T.length) break;
+      /* Při dalším setkání se úvod nepřehrává sám, ale dá se o něj říct. */
+      const more = [...(known && it.intro ? [['Zopakovat úvod', it.intro]] : []), ...(it.done && it.outro ? [['Zopakovat závěr', it.outro]] : [])];
+      const i = await ui.ask(p, left.length ? (left.length === T.length ? (it.ask || 'Na co se chcete zeptat?') : 'Co vás ještě zajímá?') : 'Chcete si něco zopakovat?', [...T.map(q => ({ text: q.q, done: had(q) })), ...more.map(m => ({ text: m[0], quiet: 1 })), { text: left.length ? 'Vrátíme se později' : 'Rozloučit se', quiet: 1 }]);
+      if (i >= T.length + more.length) break;
+      if (i >= T.length) { await ui.say(more[i - T.length][1], p); continue; }
       await ui.say(T[i].s, p); f[key(T[i])] = 1; if (T[i].den) N.note(sc.id, it.id, T[i].id); N.store.save();
     }
     if (!T.length) sc.finish(it);
@@ -180,6 +217,8 @@
     sc.finish(it);
   }
   N.runItem = async (sc, it, w) => {
+    if (it.t === 'zpet') { if (!N.st.zpet) N.st.zpet = { sc: sc.id, x: Math.round(N.heroes[w || 'thor'].x) }; return it.to ? N.go(it.to, it.at) : N.map(); }
+    ui.topic(it.name || it.title || it.label);
     if (it.before && !it.done) { await ui.say(it.before, it.npc); ui.closeDlg(); }
     if (it.t === 'npc') return npc(sc, it);
     if (it.t === 'info') return info(sc, it);
@@ -193,12 +232,13 @@
     if (it.t === 'kruh') { const pool = it.vyber ? it.vyber() : it.otazky, pct = await ui.quiz(pool, it.title || 'Muninn se ptá', it.vyber && pool.length); N.score(sc.id, it.id, pct); if (it.after) { await ui.say(it.after, it.npc); ui.closeDlg(); } sc.finish(it); return; }
     if (it.t === 'exit') { sc.finish(it); return N.follow(it); }
   };
+  ui.topic = t => { topic = t || null; };
   N.score = (sid, id, pct) => { const k = 'r:' + sid + ':' + id; N.st.flags[k] = Math.max(N.st.flags[k] || 0, Math.round(pct)); N.store.save(); };
   N.takeFeather = async (sc, it) => {
     if (sc.busy || it.done) return;
     it.done = true; sc.busy = true; N.st.peri[sc.id + ':' + it.id] = 1; N.store.save(); N.hud();
     if (N.sfx) N.sfx.play('feather');
-    await N.wait(180);
+    await N.wait(180); ui.topic(null);
     await ui.card({ cls: 'pirko', title: it.title, kicker: 'Muninnovo pírko', text: it.text, sources: it.zdroje });
     sc.busy = false;
   };
@@ -210,7 +250,8 @@
     ukol: g => { g.beginPath(); g.moveTo(2, -9); g.lineTo(-6, 1.6); g.lineTo(-.4, 1.6); g.lineTo(-2, 9); g.lineTo(6.4, -2.4); g.lineTo(.8, -2.4); g.closePath(); g.fill(); },
     hra: g => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 3.9 : 9; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); },
     kruh: g => { g.font = '800 16px "Schibsted Grotesk",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 0, 1); },
-    exit: g => { g.beginPath(); g.moveTo(-7, 0); g.lineTo(6, 0); g.moveTo(1, -5.4); g.lineTo(6.6, 0); g.lineTo(1, 5.4); g.lineWidth = 2.8; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); }
+    exit: g => { g.beginPath(); g.moveTo(-7, 0); g.lineTo(6, 0); g.moveTo(1, -5.4); g.lineTo(6.6, 0); g.lineTo(1, 5.4); g.lineWidth = 2.8; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); },
+    zpet: g => { g.save(); g.scale(-1, 1); MARK.exit(g); g.restore(); }
   };
   const top = (sc, it) => (it.y ?? sc.ground(it.x)) - (it.top ?? (it.t === 'npc' ? 184 * (it.look && it.look.h || 1) : 118));
   N.drawMarks = (g, sc) => {
@@ -219,7 +260,7 @@
       const open = sc.open(it); if (it.hide && !open) continue;
       if (!open && !it.done) continue;
       const b = N.reduced ? 0 : Math.sin(sc.t * 2.2 + it.x) * 4, y = top(sc, it) + b, done = it.done && it.t !== 'exit', lock = it.t === 'exit' && sc.missing().length;
-      g.save(); g.translate(it.x, y); if (done) { g.globalAlpha = .72; g.scale(.72, .72); }
+      g.save(); g.translate(it.x, y); if (done) { g.globalAlpha = .72; g.scale(.72, .72); } if (it.t === 'zpet') g.scale(.84, .84);
       g.fillStyle = 'rgba(6,16,34,.22)'; g.beginPath(); g.arc(1.5, 2.5, 17, 0, 7); g.fill();
       g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 17, 0, 7); g.fill(); g.beginPath(); g.moveTo(-7, 14); g.lineTo(0, 25); g.lineTo(7, 14); g.fill();
       if (it.who === 'thor' || it.who === 'sif') { g.strokeStyle = it.who === 'thor' ? '#ba0c2f' : '#2450a8'; g.lineWidth = 3.4; g.beginPath(); g.arc(0, 0, 14.6, 0, 7); g.stroke(); }
@@ -235,7 +276,7 @@
     K.path(g, '#1a2740', 'M0 24C-9 10-10-8 2-26C12-14 12 6 0 24Z'); K.path(g, '#4a6390', 'M0 24C-9 10-10-8 2-26C2-10 1 8 0 24Z'); K.stroke(g, '#ffffff', 1.3, 'M1.6-22C2-6 1 12-1 32'); K.stroke(g, '#0d1728', 1.2, 'M-6 2L-2 6M-6-6L-1-1M8-4L3 1M7 6L2 10');
     g.restore();
   }
-  const VERB = { npc: 'Promluvit', info: 'Prohlédnout', ukol: 'Pomoci', hra: 'Zahrát', kruh: 'Odpovědět', exit: 'Jít dál' };
+  const VERB = { npc: 'Promluvit', info: 'Prohlédnout', ukol: 'Pomoci', hra: 'Zahrát', kruh: 'Odpovědět', exit: 'Jít dál', zpet: 'Vrátit se' };
   N.drawPrompts = (g, sc) => {
     if (sc.busy || dlg.on) return;
     const seen = new Map();
@@ -270,11 +311,11 @@
 
   /* ---------- kvízový kruh ---------- */
   ui.quiz = (pool, title, count) => new Promise(res => {
-    const df = N.st.diff, n = Math.min(pool.length, count || [4, 5, 6][df]), qs = N.shuffle(pool).slice(0, n), s = ui.sheet('kviz', title), box = el('div', 'panel'); s.append(box);
+    const df = N.st.diff, n = Math.min(pool.length, count || [4, 5, 6][df]), qs = N.shuffle(pool).slice(0, n), s = ui.sheet('kviz', title), box = el('div', 'panel'), log = N.log.open('kviz', title); s.append(box);
     let i = 0, sum = 0;
     const one = () => {
-      const [q, answers, why] = qs[i], opts = N.shuffle(answers.map((t, k) => ({ t, ok: k === 0 })).slice(0, df ? 4 : 3)); let tries = 0, over = false, lock = {};
-      const head = el('div', 'hlava'); head.append(el('p', 'kde', title), el('p', 'kolik', `${i + 1} z ${n}`));
+      const [q, answers, why] = qs[i], opts = N.shuffle(answers.map((t, k) => ({ t, ok: k === 0 })).slice(0, df ? 4 : 3)); let tries = 0, over = 0, lock = {};
+      const head = el('div', 'hlava'), tip = el('div', 'nastroje'); tip.append(N.voice.btn(() => over ? { items: [msg.textContent], line: () => ui.mark([msg], 0), end: () => ui.mark([msg], -1) } : { items: [q, ...opts.map(a => a.t)], line: k => ui.mark([h, ...cells], k), end: () => ui.mark([h, ...cells], -1) }), btn('Co zaznělo', 'maly', () => N.hotkey('KeyT'), 'texty')); head.append(el('p', 'kde', `${title}, ${i + 1} z ${n}`), tip);
       const grid = el('div', 'odpovedi'), cells = opts.map((a, k) => { const b = el('button', 'odp'); b.type = 'button'; b.append(el('span', '', a.t)); const m = el('i', 'zn'); b.append(m); b.addEventListener('click', () => { if (over || b.classList.contains('spatne')) return; d.pos.thor = d.pos.sif = k; lock = {}; d.show(); both(); }); return b; });
       grid.append(...cells);
       const msg = el('p', 'vysledek'), foot = el('div', 'pata'), ok = btn('Potvrdit společně', 'hlavni', () => { if (over) next(); else if (d.pos.thor === d.pos.sif) judge(d.pos.thor); });
@@ -283,21 +324,21 @@
       foot.append(msg, ok);
       const h = el('h2', '', q); box.replaceChildren(head, h, grid, foot); box.scrollTop = 0;
       const d = ui.duo(cells, { move: w => { delete lock[w]; both(); }, act: (w, p) => {
-        if (over) { next(); return; }
+        if (over) { if (performance.now() - over > 700) next(); return; } /* na vysvětlení zbude chvíle i druhému */
         if (w === 'any') { if (d.pos.thor === d.pos.sif) judge(p); return; }
         lock[w] = 1; both(); if (N.sfx) N.sfx.play('tap');
         if (lock.thor && lock.sif) { if (d.pos.thor === d.pos.sif) judge(p); else { lock = {}; both(); msg.textContent = 'Každý vybral něco jiného. Dohodněte se na jedné odpovědi.'; } }
         else msg.textContent = w === 'thor' ? 'Thor má vybráno. Teď Ms Thor.' : 'Ms Thor má vybráno. Teď Thor.';
       } });
-      both();
+      both(); ui.fresh();
       const judge = k => {
         if (cells[k].classList.contains('spatne')) return; lock = {}; tries++;
         const right = opts[k].ok;
         if (right || (df && tries >= (df === 1 ? 2 : 1))) {
-          over = true; d.pos.thor = d.pos.sif = opts.findIndex(a => a.ok); d.show(); both();
+          over = performance.now(); ui.fresh(); if (N.voice.on()) N.voice.stop(); d.pos.thor = d.pos.sif = opts.findIndex(a => a.ok); d.show(); both();
           cells[opts.findIndex(a => a.ok)].classList.add('spravne'); if (!right) cells[k].classList.add('spatne');
           sum += right ? (tries === 1 ? 1 : df ? .5 : .7) : 0;
-          msg.innerHTML = (right ? '<b>Správně.</b> ' : '<b>Tentokrát ne.</b> ') + N.rich(why); ok.querySelector('span').textContent = i < n - 1 ? 'Další otázka' : 'Hotovo'; ok.disabled = false; if (!coarse()) ok.focus({ preventScroll: true });
+          msg.innerHTML = (right ? '<b>Správně.</b> ' : '<b>Tentokrát ne.</b> ') + N.rich(why); N.log.line(log, '?', q); N.log.line(log, '', 'Správná odpověď: ' + opts.find(a => a.ok).t + '.'); N.log.line(log, '', why); ok.querySelector('span').textContent = i < n - 1 ? 'Další otázka' : 'Hotovo'; ok.disabled = false; if (!coarse()) ok.focus({ preventScroll: true });
           if (N.sfx) N.sfx.play(right ? 'good' : 'bad');
         } else { cells[k].classList.add('spatne'); msg.textContent = 'To není ono. Zkuste jinou možnost.'; both(); if (N.sfx) N.sfx.play('bad'); }
       };

@@ -82,13 +82,13 @@
       const day = hotovo(sc, 'svitani'), goal = day ? 1 : hotovo(sc, 'odin') ? .2 : hotovo(sc, 'zkouska') ? .08 : 0, lit = hotovo(sc, 'cas');
       if (sc.u == null) { sc.u = goal; sc.lit = lit ? 1 : 0; if (day) sc.vzlet = -20; }
       sc.u += (goal - sc.u) * Math.min(1, dt * .75); if (lit) sc.lit = Math.min(1, sc.lit + dt * .34);
-      if (day) { if (sc.vzlet == null) sc.vzlet = sc.t; sc.items.find(i => i.id === 'muninn').look = null; }
+      if (day) { if (sc.vzlet == null) sc.vzlet = sc.t; Object.assign(sc.items.find(i => i.id === 'muninn'), { look: null, pryc: true }); }
     },
     intro: `*: Yggdrasil, hluboko v noci. V koruně visí devět kulatých oken a v každém je kus Norska.
 T: To jsou ty vzpomínky? Všechny?
 S: Všechny. Jen v nich zatím nikdo neuklidil.`,
     items: [
-      { t: 'npc', id: 'muninn', x: 430, y: 468, name: 'Muninn', role: 'Odinův havran, Paměť', bg: '#dfe6d2', req: 1, top: 170, look: { animal: 'raven', ps: 1.05, s: 1.5 },
+      { t: 'npc', id: 'muninn', x: 430, y: 468, name: 'Muninn', role: 'Odinův havran, Paměť', bg: '#dfe6d2', req: 1, top: 170, look: { animal: 'raven', ps: 1.05, s: 1.5 }, odletel: () => !!N.st.flags['koruna:svitani'] || N.past('finale'),
         intro: `X: Vrátili jste se! Mám toho plnou hlavu. Lodě, vodopády, vafle.
 S: To zní dobře.
 X: Jenže se mi to plete. Ráno jsem si vybavil, jak Amundsen dopluje k jižnímu pólu na elektrickém trajektu.
@@ -172,7 +172,7 @@ M: Dál je to asi na dvě hodiny. Sedněte si.`); N.ui.closeDlg();
         el('p', '', `Thor a Ms Thor prošli Norsko na obtížnost ${['Výletník', 'Objevitel', 'Sága'][st.diff]}. Ve scénách strávili ${cas(st.time)} a našli ${got} z ${all.length} pírek.`));
       const bez = N.order.filter(c => N.chapters[c].scenes.some(i => all.some(f => f.startsWith(i + ':') && !st.peri[f]))), slabe = places().filter(c => st.done[c] && st.done[c].pct < 80 && !N.chapters[c].solemn), jm = l => l.map(c => N.chapters[c].short || N.chapters[c].title).join(', ');
       if (bez.length) a.append(el('p', '', `Další pírka ještě poletují tady: ${jm(bez)}.`)); if (slabe.length) a.append(el('p', '', `Za druhý pokus stojí ${jm(slabe)}. Počítá se vždy lepší výsledek.`)); if (!bez.length && !slabe.length) a.append(el('p', '', 'Tady už není co vylepšovat. Zbývá se tam vypravit doopravdy.'));
-      const f = el('div', 'pata'), m = btn('Na mapu', 'hlavni', () => { off(); N.map(); }); f.append(btn('Titulní obrazovka', '', () => { off(); N.title(); }), btn('Otevřít deník', '', () => N.journal(), 'den'), m); a.append(f);
+      const f = el('div', 'pata'), m = btn('Na mapu', 'hlavni', () => { off(); N.map(); }); const slova = [...a.querySelectorAll('h2, p:not(.kde)')].map(e => e.textContent); N.log.add('konec', 'Konec příběhu', slova, 'Havran bez paměti'); f.append(N.voice.btn(() => slova, ''), btn('Titulní obrazovka', '', () => { off(); N.title(); }), btn('Otevřít deník', '', () => N.journal(), 'den'), m); a.append(f);
       for (const c of places()) { const q = el('figure'), cap = el('figcaption'); cap.append(el('span', '', N.chapters[c].short || N.chapters[c].title), el('b', '', N.chapters[c].solemn ? '' : (st.done[c] ? st.done[c].pct : 0) + ' %')); q.append(N.postcard(c), cap); b.append(q); }
       p.append(a, b); s.append(p); const off = ui.nav(s, { first: m });
     });

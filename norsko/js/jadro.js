@@ -37,14 +37,33 @@
 
   /* ---------- stav a ukládání ---------- */
   const KEY = 'havran-bez-pameti-1';
-  const fresh = () => ({ v: 1, diff: 1, ctl: { thor: 'keys', sif: 'keys' }, snd: { music: 1, fx: 1 }, done: {}, peri: {}, den: {}, flags: {}, at: {}, cur: null, time: 0, started: 0 });
+  const fresh = () => ({ v: 1, diff: 1, ctl: { thor: 'keys', sif: 'keys' }, snd: { music: 1, fx: 1 }, done: {}, peri: {}, den: {}, flags: {}, at: {}, cur: null, zpet: null, time: 0, started: 0 });
   N.st = fresh();
   N.store = {
-    load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return Object.assign(fresh(), s); } catch (e) { /* bez úložiště se hraje dál */ } return null; },
-    save() { try { localStorage.setItem(KEY, JSON.stringify(N.st)); return true; } catch (e) { return false; } },
+    load() { try { return N.store.adopt(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return null; /* bez úložiště se hraje dál */ } },
+    /* Převezme uložený stav. Hru rozehranou ve starší verzi doplní a pro jistotu si nechá i její původní podobu. */
+    adopt(s) {
+      if (!s || s.v !== 1) return null;
+      if (!('zpet' in s)) { N.novinky = true; try { localStorage.setItem(KEY + '-zaloha', JSON.stringify(s)); } catch (e) { /* záloha je jen pojistka navíc */ } }
+      return Object.assign(fresh(), s);
+    },
+    save() { N.log.save(); try { localStorage.setItem(KEY, JSON.stringify(N.st)); return true; } catch (e) { return false; } },
     works() { try { localStorage.setItem(KEY + '-test', '1'); localStorage.removeItem(KEY + '-test'); return true; } catch (e) { return false; } },
-    reset() { const keep = { ctl: N.st.ctl, snd: N.st.snd, diff: N.st.diff }; N.st = Object.assign(fresh(), keep); },
+    reset() { const keep = { ctl: N.st.ctl, snd: N.st.snd, diff: N.st.diff, hlas: N.st.hlas, hlasR: N.st.hlasR, hlasC: N.st.hlasC }; N.st = Object.assign(fresh(), keep); N.log.clear(); },
     fresh
+  };
+  /* Co už zaznělo: posledních pár desítek textů, ke kterým se dá vrátit. Leží zvlášť, aby se uloženého postupu nedotkly. */
+  const TEXTS = KEY + '-texty', KEEP = 60; let dirty = false;
+  N.log = {
+    list: [],
+    /* Nový oddíl: druh (rozhovor, karta, kvíz…), nadpis a místo. Řádky se přidávají, jak se ukazují na obrazovce. */
+    open(kind, title, place) { const e = { k: kind, n: title || '', p: place ?? (N.scene ? N.scene.def.title : ''), l: [] }; N.log.list.push(e); if (N.log.list.length > KEEP) N.log.list.shift(); return e; },
+    line(e, who, text) { if (text) { e.l.push([who || '', String(text)]); dirty = true; } return e; },
+    /* Celý text najednou. Když se ukáže znovu, starší stejný záznam zmizí; minihry ne, každá hra dopadne jinak. */
+    add(kind, title, lines, place) { if (kind !== 'hra') N.log.list = N.log.list.filter(e => e.k !== kind || e.n !== title); const e = N.log.open(kind, title, place); for (const t of lines) N.log.line(e, '', t); return e; },
+    save() { if (!dirty) return; dirty = false; try { localStorage.setItem(TEXTS, JSON.stringify(N.log.list)); } catch (e) { /* historie je jen pohodlí navíc */ } },
+    load() { try { const l = JSON.parse(localStorage.getItem(TEXTS)); if (Array.isArray(l)) N.log.list = l.filter(e => e && Array.isArray(e.l)).slice(-KEEP); } catch (e) { /* začne se prázdnou */ } },
+    clear() { N.log.list = []; dirty = false; try { localStorage.removeItem(TEXTS); } catch (e) { /* nebylo co mazat */ } }
   };
   /* Krátký kód pro přenos postupu mezi iPadem a MacBookem. */
   N.code = {
@@ -145,23 +164,29 @@
   N.releaseAll = () => { for (const w of ['thor', 'sif']) for (const b of BTN) N.release(w, b); };
   /* Zásobník příjemců: nejvyšší vrstva (dialog, minihra, mapa) dostává stisky jako první. */
   const stack = N.stack = [];
-  N.capture = fn => { const o = { fn, at: performance.now() }; stack.push(o); N.releaseAll(); return () => { const i = stack.indexOf(o); if (i >= 0) stack.splice(i, 1); N.releaseAll(); }; };
+  N.capture = (fn, guard = 180) => {
+    const o = { fn, guard, at: performance.now() }; stack.push(o); N.releaseAll();
+    const off = () => { const i = stack.indexOf(o), t = stack[stack.length - 1]; if (i >= 0) stack.splice(i, 1); if (t === o && stack.length) stack[stack.length - 1].at = performance.now(); N.releaseAll(); };
+    off.o = o; return off;
+  };
+  const ready = o => performance.now() - o.at > o.guard;
   function emit(who, b, repeat) {
     const top = stack[stack.length - 1];
-    if (top) { if (performance.now() - top.at > 180) top.fn(who, b, !!repeat); return; }
+    if (top) { if (ready(top)) top.fn(who, b, !!repeat); return; }
     if (N.scene && !repeat) N.scene.button(who, b);
   }
   const KEYS = {
     KeyA: ['thor', 'left'], KeyD: ['thor', 'right'], KeyW: ['thor', 'up'], KeyS: ['thor', 'down'], KeyE: ['thor', 'act'],
     ArrowLeft: ['sif', 'left'], ArrowRight: ['sif', 'right'], ArrowUp: ['sif', 'up'], ArrowDown: ['sif', 'down'], Enter: ['sif', 'act'], NumpadEnter: ['sif', 'act']
   };
+  const HOT = ['Escape', 'KeyJ', 'KeyH', 'KeyT', 'KeyM', 'KeyP'];
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = document.activeElement && document.activeElement.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-    if (e.code === 'Escape' || e.code === 'KeyJ' || e.code === 'KeyH') { if (!e.repeat && N.hotkey) { N.hotkey(e.code); e.preventDefault(); } return; }
+    if (HOT.includes(e.code)) { if (!e.repeat && N.hotkey) { N.hotkey(e.code); e.preventDefault(); } return; }
     const top = stack[stack.length - 1];
-    if (e.code === 'Space') { if (!e.repeat && top && performance.now() - top.at > 180) top.fn('any', 'act', false); e.preventDefault(); return; }
+    if (e.code === 'Space') { if (!e.repeat && top && ready(top)) top.fn('any', 'act', false); e.preventDefault(); return; }
     const k = KEYS[e.code];
     if (!k) return;
     /* Enter na zaostřeném tlačítku nechá prohlížeč obsloužit jako obyčejný klik. */
@@ -184,11 +209,24 @@
     d.sky.forEach((col, i) => { const a = Array.isArray(col) ? col : [i / (d.sky.length - 1), col]; sky.addColorStop(a[0], a[1]); });
     g.fillStyle = sky; g.fillRect(0, 0, w, h);
   };
+  /* Hotová kapitola, která se zrovna nehraje znovu: chodí se do ní už jen na návštěvu. */
+  N.past = ch => !!N.st.done[ch] && !N.st.at[ch];
+  N.chapterOf = id => N.order.find(c => N.chapters[c].scenes.includes(id));
+  /* Odkud se do scény přichází: předchozí scéna kapitoly a místo kousek před jejím východem. */
+  N.before = id => { for (const k in N.scenes) { const e = N.scenes[k].items.find(i => i.t === 'exit' && i.to === id); if (e) return { sc: k, x: Math.max(60, e.x - 210) }; } return null; };
+  const AGAIN = ['npc', 'info', 'exit'];
   class Scene {
     constructor(id, def, at) {
       this.id = id; this.def = def; this.w = def.w; this.t = 0; this.cam = { x: 0, y: view.lift, ty: null };
       this.g = def.ground || [[0, 560], [def.w, 560]];
       this.items = def.items.map(o => Object.assign({}, o, { press: {}, done: !!N.st.flags[id + ':' + o.id] || (o.t === 'pero' && !!N.st.peri[id + ':' + o.id]) }));
+      const past = this.past = N.past(N.chapterOf(id)); /* na návštěvě je všechno splněné */
+      if (past) for (const i of this.items) { if (i.t !== 'pero') i.done = true; if (i.t === 'exit' && !i.to && N.st.zpet) i.label = N.backLabel(); }
+      /* Kdo už scénou jednou prošel, má v ní hotové všechno povinné, i když si to starší verze hry u některých úkolů nezapsala. */
+      const splneno = i => { i.done = true; for (const k of i.need || []) { const o = this.items.find(q => q.id === k); if (o && !o.done) splneno(o); } };
+      const prosli = this.items.some(i => i.t === 'exit' && i.done); for (const i of this.items) if (i.t !== 'pero' && (i.done || (prosli && i.req))) splneno(i);
+      const b = N.before(id);
+      if (b || N.st.done.prolog) this.items.push({ t: 'zpet', id: '_zpet', x: (def.min || 40) + 6, r: 46, label: b ? 'Zpět: ' + N.scenes[b.sc].title : 'Zpět na mapu', to: b && b.sc, at: b && b.x, press: {} });
       this.layers = (def.layers || []).map(l => new Layer(l, l.p === 1 ? def.w : view.w + (def.w - view.w) * l.p + 40));
       this.fx = []; this.busy = false; this.lastDir = 1;
       const s = at ?? def.start ?? 200;
@@ -216,7 +254,8 @@
       if (b === 'act') { h.act = .32; if (h.near) this.use(h.near, who); else N.sfx && !this.def.quiet && N.sfx.play(who === 'thor' ? 'axe' : 'hammer'); }
     }
     open(it) {
-      if (it.done && !it.again && it.t !== 'exit') return false; /* cesta dál zůstává otevřená i po návratu */
+      if (it.pryc) return false;
+      if (it.done && !AGAIN.includes(it.t)) return false; /* lidé, cedule i cesta dál zůstávají otevření i po návratu */
       if (it.need && !it.need.every(k => this.items.find(o => o.id === k)?.done)) return false;
       return true;
     }
@@ -235,14 +274,20 @@
       if (it.t === 'exit') {
         const m = this.missing();
         if (m.length) { N.sfx && N.sfx.play('no'); N.hint('Ještě tu na vás čeká: ' + m.map(i => i.name || i.label || i.title).join(', ') + '.'); return; }
+      }
+      if (it.t === 'exit' || it.t === 'zpet') {
         const o = N.heroes[who === 'thor' ? 'sif' : 'thor'];
         if (Math.abs(o.x - it.x) > 330) { N.hint(who === 'thor' ? 'Počkejte na Ms Thor.' : 'Počkejte na Thora.'); return; }
       }
+      return this.run(it, who);
+    }
+    async run(it, who) {
       this.busy = true; N.releaseAll();
       try { await N.runItem(this, it, who); } finally { this.busy = false; it.press = {}; }
     }
     finish(it) {
-      if (!it.done) { it.done = true; N.st.flags[this.id + ':' + it.id] = 1; N.store.save(); }
+      const k = this.id + ':' + it.id; it.done = true;
+      if (!N.st.flags[k]) { N.st.flags[k] = 1; N.store.save(); }
       N.hud && N.hud();
     }
     step(dt) {
@@ -322,9 +367,10 @@
   N.Scene = Scene;
   /* Pohlednice kapitoly: tytéž vrstvy v malém a bez hrdinů. Visí na mapě, v koruně Yggdrasilu a na diplomu. */
   const cards = {};
-  N.postcard = ch => {
-    if (cards[ch]) return cards[ch];
-    const c = N.chapters[ch], [sid, x] = c.cover || [c.scenes[0], 0], d = N.scenes[sid], b = cards[ch] = document.createElement('canvas'), g = b.getContext('2d'), old = Object.assign({}, view), w = 1280, k = .5;
+  N.postcard = ch => { const c = N.chapters[ch], [sid, x] = c.cover || [c.scenes[0], 0]; return N.picture(ch, sid, x, .5); };
+  N.picture = (key, sid, x, k) => {
+    if (cards[key]) return cards[key];
+    const d = N.scenes[sid], b = cards[key] = document.createElement('canvas'), g = b.getContext('2d'), old = Object.assign({}, view), w = 1280;
     b.width = w * k; b.height = 720 * k;
     const sc = Object.assign(Object.create(Scene.prototype), { id: sid, def: d, w: d.w, t: 5, cam: { x, y: 0 }, g: d.ground || [[0, 560], [d.w, 560]], fx: [], items: d.items.map(o => Object.assign({}, o, { press: {} })) });
     const at = p => g.setTransform(k, 0, 0, k, -x * p * k, 0);
